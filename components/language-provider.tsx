@@ -151,7 +151,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const dir = locale === "fa" || locale === "ar" ? "rtl" : "ltr"
-    document.documentElement.lang = locale
+    document.documentElement.lang = locale === "zh" ? "zh-CN" : locale
     document.documentElement.dir = dir
     window.localStorage.setItem("meg-locale", locale)
   }, [locale])
