@@ -31,6 +31,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    if (!hasValidMutationOrigin(request)) return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 403 })
     const user = await getAuthenticatedUser(request)
     if (!user) return NextResponse.json({ error: "برای ثبت کالا ابتدا وارد حساب کاربری شوید." }, { status: 401 })
     const body = await request.json()
