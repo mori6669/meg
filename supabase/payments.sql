@@ -89,7 +89,12 @@ begin
 
   select seller_id, price, status into v_seller, v_price, v_status
     from public.products where id = p_product_id for update;
-  if not found or v_status <> 'active' then raise exception 'این کالا دیگر در دسترس نیست.' using errcode = 'P0002'; end if;
+  if not found then raise exception 'این کالا دیگر در دسترس نیست.' using errcode = 'P0002'; end if;
+  -- Recheck after acquiring the product row lock to make concurrent retries idempotent.
+  select * into v_order from public.orders
+    where buyer_id = v_buyer and idempotency_key = p_idempotency_key;
+  if found then return to_jsonb(v_order); end if;
+  if v_status <> 'active' then raise exception 'این کالا دیگر در دسترس نیست.' using errcode = 'P0002'; end if;
   if v_seller = v_buyer then raise exception 'خرید کالای خودتان مجاز نیست.' using errcode = '22023'; end if;
 
   insert into public.wallet_accounts(user_id) values (v_buyer), (v_seller)
