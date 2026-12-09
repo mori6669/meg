@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getAuthenticatedUser, getSupabaseConfig, supabaseHeaders } from "@/lib/supabase-rest"
+import { getAccessToken, getAuthenticatedUser, getSupabaseConfig, supabaseHeaders } from "@/lib/supabase-rest"
 
 export const dynamic = "force-dynamic"
 
@@ -34,7 +34,7 @@ export async function PATCH(request: NextRequest, context: Context) {
       return NextResponse.json({ error: "قیمت معتبر نیست." }, { status: 400 })
     }
     const { url } = getSupabaseConfig()
-    const token = request.headers.get("authorization")!.slice(7)
+    const token = getAccessToken(request)!
     const response = await fetch(`${url}/rest/v1/products?id=eq.${encodeURIComponent(id)}&seller_id=eq.${user.id}`, {
       method: "PATCH",
       headers: { ...supabaseHeaders(token), Prefer: "return=representation" },
@@ -55,7 +55,7 @@ export async function DELETE(request: NextRequest, context: Context) {
     if (!user) return NextResponse.json({ error: "ابتدا وارد حساب شوید." }, { status: 401 })
     const { id } = await context.params
     const { url } = getSupabaseConfig()
-    const token = request.headers.get("authorization")!.slice(7)
+    const token = getAccessToken(request)!
     const response = await fetch(`${url}/rest/v1/products?id=eq.${encodeURIComponent(id)}&seller_id=eq.${user.id}`, {
       method: "DELETE",
       headers: { ...supabaseHeaders(token), Prefer: "return=representation" },
