@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getAuthenticatedUser, getSupabaseConfig, supabaseHeaders } from "@/lib/supabase-rest"
+import { getAccessToken, getAuthenticatedUser, getSupabaseConfig, supabaseHeaders } from "@/lib/supabase-rest"
 
 export const dynamic = "force-dynamic"
 
@@ -9,7 +9,7 @@ export async function GET(request: NextRequest) {
     if (!user) return NextResponse.json({ error: "برای مشاهده پیام‌ها وارد حساب شوید." }, { status: 401 })
     const { url } = getSupabaseConfig()
     const response = await fetch(`${url}/rest/v1/conversations?select=id,product_id,buyer_id,seller_id,created_at,updated_at,product:products(id,title,image_urls,price)&or=(buyer_id.eq.${user.id},seller_id.eq.${user.id})&order=updated_at.desc`, {
-      headers: supabaseHeaders(request.headers.get("authorization")!.slice(7)), cache: "no-store",
+      headers: supabaseHeaders(getAccessToken(request)!), cache: "no-store",
     })
     const data = await response.json()
     if (!response.ok) return NextResponse.json({ error: data.message ?? "دریافت گفتگوها ناموفق بود." }, { status: response.status })
@@ -27,7 +27,7 @@ export async function POST(request: NextRequest) {
     const productId = typeof body.product_id === "string" ? body.product_id : ""
     if (!productId) return NextResponse.json({ error: "شناسه کالا معتبر نیست." }, { status: 400 })
     const { url } = getSupabaseConfig()
-    const token = request.headers.get("authorization")!.slice(7)
+    const token = getAccessToken(request)!
     const productResponse = await fetch(`${url}/rest/v1/products?select=id,seller_id,status&id=eq.${encodeURIComponent(productId)}&limit=1`, { headers: supabaseHeaders(token), cache: "no-store" })
     const products = await productResponse.json()
     if (!productResponse.ok || !products[0] || products[0].status !== "active") return NextResponse.json({ error: "این کالا در دسترس نیست." }, { status: 404 })
