@@ -1,6 +1,6 @@
 "use client"
 
-import { ArrowLeft, Settings, Star, Package, Heart, MessageCircle, Shield, ChevronRight } from "lucide-react"
+import { ArrowLeft, Settings, Star, Package, Heart, MessageCircle, Shield, ChevronRight } from "lucide-react"\nimport { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -10,7 +10,7 @@ import { useLanguage } from "@/components/language-provider"
 import { LanguageSwitcher } from "@/components/language-switcher"
 
 export default function ProfilePage() {
-  const { t } = useLanguage()
+  const { t } = useLanguage()\n  const router = useRouter()\n  async function signOut() {\n    await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" })\n    router.replace("/login")\n    router.refresh()\n  }
   const userStats = {
     rating: 4.9,
     totalSales: 47,
