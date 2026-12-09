@@ -61,3 +61,23 @@ with check (
 );
 
 -- No client-side updates/deletes are granted. Message history remains immutable.
+
+-- Keep inbox ordering current whenever a message is inserted.
+create or replace function public.touch_conversation_updated_at()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  update public.conversations
+  set updated_at = now()
+  where id = new.conversation_id;
+  return new;
+end;
+$$;
+
+drop trigger if exists messages_touch_conversation on public.messages;
+create trigger messages_touch_conversation
+after insert on public.messages
+for each row execute function public.touch_conversation_updated_at();
