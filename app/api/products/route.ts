@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getAccessToken, getAuthenticatedUser, getSupabaseConfig, hasValidMutationOrigin, supabaseHeaders } from "@/lib/supabase-rest"
+import { getAccessToken, getAuthenticatedUser, getSupabaseConfig, hasValidMutationOrigin, isOwnedProductImageUrl, supabaseHeaders } from "@/lib/supabase-rest"
 
 export const dynamic = "force-dynamic"
 
@@ -41,7 +41,7 @@ export async function POST(request: NextRequest) {
     const condition = typeof body.condition === "string" ? body.condition : ""
     const price = Number(body.price)
     const location = typeof body.location === "string" ? body.location.trim() : ""
-    const imageUrls = Array.isArray(body.image_urls) ? body.image_urls.filter((item: unknown) => typeof item === "string").slice(0, 5) : []
+    const imageUrls = Array.isArray(body.image_urls) ? body.image_urls : []
 
     if (title.length < 3 || title.length > 120 || description.length < 10 || description.length > 5000) {
       return NextResponse.json({ error: "عنوان باید حداقل ۳ و توضیحات حداقل ۱۰ نویسه باشد." }, { status: 400 })
@@ -49,7 +49,7 @@ export async function POST(request: NextRequest) {
     if (!Number.isFinite(price) || price <= 0 || price > 1000000000) {
       return NextResponse.json({ error: "قیمت واردشده معتبر نیست." }, { status: 400 })
     }
-    if (!category || !condition) return NextResponse.json({ error: "دسته‌بندی و وضعیت کالا الزامی است." }, { status: 400 })
+    if (!category || !condition) return NextResponse.json({ error: "دسته‌بندی و وضعیت کالا الزامی است." }, { status: 400 })\n    if (imageUrls.length > 5 || imageUrls.some((item: unknown) => !isOwnedProductImageUrl(item, user.id))) return NextResponse.json({ error: "تصاویر باید از مسیر آپلود امن همین حساب انتخاب شوند." }, { status: 400 })
 
     const { url } = getSupabaseConfig()
     const token = getAccessToken(request)!
