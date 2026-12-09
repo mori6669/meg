@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSupabaseConfig } from "@/lib/supabase-rest"
+import { getSupabaseConfig, hasValidMutationOrigin } from "@/lib/supabase-rest"
 
 export const dynamic = "force-dynamic"
 
