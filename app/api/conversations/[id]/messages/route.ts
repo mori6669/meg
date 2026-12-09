@@ -37,9 +37,6 @@ export async function POST(request: NextRequest, context: Context) {
     })
     const data = await response.json()
     if (!response.ok) return NextResponse.json({ error: data.message ?? "ارسال پیام ناموفق بود." }, { status: response.status })
-    await fetch(`${url}/rest/v1/conversations?id=eq.${encodeURIComponent(id)}`, {
-      method: "PATCH", headers: { ...supabaseHeaders(token), Prefer: "return=minimal" }, body: JSON.stringify({ updated_at: new Date().toISOString() }),
-    })
     return NextResponse.json({ message: data[0] }, { status: 201 })
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "خطای سرور" }, { status: 503 })
