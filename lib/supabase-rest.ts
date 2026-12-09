@@ -10,7 +10,7 @@ export function getSupabaseConfig() {
   return { url: supabaseUrl.replace(/\/$/, ""), anonKey: supabaseAnonKey }
 }
 
-/** Prefer the HttpOnly session cookie. Bearer support remains for controlled server integrations. */
+/** Prefer the HttpOnly session cookie. Bearer support is used by authenticated native clients. */
 export function getAccessToken(request: NextRequest) {
   const cookieToken = request.cookies.get("meg-access-token")?.value
   if (cookieToken) return cookieToken
@@ -40,11 +40,17 @@ export function supabaseHeaders(token?: string) {
   }
 }
 
-/** Validate browser mutations against the public host when running behind Railway's reverse proxy. */
+/**
+ * Browser mutations must be same-origin. Native apps have no browser Origin/Referer;
+ * allow those requests only when they carry an explicit Bearer token. Browsers cannot
+ * attach this authorization header through a cross-site HTML form.
+ */
 export function hasValidMutationOrigin(request: NextRequest) {
   const origin = request.headers.get("origin")
   const referer = request.headers.get("referer")
   const host = request.headers.get("host")
+  const authorization = request.headers.get("authorization") ?? ""
+  if (!origin && !referer && authorization.startsWith("Bearer ") && authorization.length > 20) return true
   const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0].trim()
   const protocol = forwardedProto || request.nextUrl.protocol.replace(/:$/, "")
   if (!host) return false
