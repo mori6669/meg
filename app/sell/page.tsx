@@ -9,8 +9,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useLanguage } from "@/components/language-provider"
+import { LanguageSwitcher } from "@/components/language-switcher"
 
 export default function SellPage() {
+  const { t } = useLanguage()
   const [images, setImages] = useState<string[]>([])
   const [title, setTitle] = useState("")
   const [price, setPrice] = useState("")
@@ -56,7 +59,7 @@ export default function SellPage() {
               <ArrowLeft className="w-5 h-5" />
             </Button>
           </Link>
-          <h1 className="text-lg font-semibold">Sell Item</h1>
+          <div className="flex items-center gap-2"><h1 className="text-lg font-semibold">{t("sellItem")}</h1><LanguageSwitcher /></div>
           <div className="w-10"></div>
         </div>
       </header>
@@ -65,8 +68,8 @@ export default function SellPage() {
         {/* Photos Section */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Photos</CardTitle>
-            <p className="text-sm text-muted-foreground">Add up to 5 photos of your item</p>
+            <CardTitle className="text-lg">{t("photos")}</CardTitle>
+            <p className="text-sm text-muted-foreground">{t("addPhotos")}</p>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-3 gap-3">
@@ -104,14 +107,14 @@ export default function SellPage() {
         {/* Item Details */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Item Details</CardTitle>
+            <CardTitle className="text-lg">{t("itemDetails")}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label htmlFor="title">Title *</Label>
+              <Label htmlFor="title">{t("title")} *</Label>
               <Input
                 id="title"
-                placeholder="What are you selling?"
+                placeholder={t("titlePlaceholder")}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 className="mt-1"
@@ -120,10 +123,10 @@ export default function SellPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label htmlFor="category">Category *</Label>
+                <Label htmlFor="category">{t("category")} *</Label>
                 <Select value={category} onValueChange={setCategory}>
                   <SelectTrigger className="mt-1">
-                    <SelectValue placeholder="Select category" />
+                    <SelectValue placeholder={t("selectCategory")} />
                   </SelectTrigger>
                   <SelectContent>
                     {categories.map((cat) => (
@@ -136,10 +139,10 @@ export default function SellPage() {
               </div>
 
               <div>
-                <Label htmlFor="condition">Condition *</Label>
+                <Label htmlFor="condition">{t("condition")} *</Label>
                 <Select value={condition} onValueChange={setCondition}>
                   <SelectTrigger className="mt-1">
-                    <SelectValue placeholder="Select condition" />
+                    <SelectValue placeholder={t("selectCondition")} />
                   </SelectTrigger>
                   <SelectContent>
                     {conditions.map((cond) => (
@@ -153,10 +156,10 @@ export default function SellPage() {
             </div>
 
             <div>
-              <Label htmlFor="description">Description *</Label>
+              <Label htmlFor="description">{t("description")} *</Label>
               <Textarea
                 id="description"
-                placeholder="Describe your item in detail..."
+                placeholder={t("descriptionPlaceholder")}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 className="mt-1 min-h-[100px]"
@@ -168,11 +171,11 @@ export default function SellPage() {
         {/* Pricing */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Pricing</CardTitle>
+            <CardTitle className="text-lg">{t("pricing")}</CardTitle>
           </CardHeader>
           <CardContent>
             <div>
-              <Label htmlFor="price">Price in Pi *</Label>
+              <Label htmlFor="price">{t("pricePi")} *</Label>
               <div className="relative mt-1">
                 <Input
                   id="price"
@@ -194,12 +197,12 @@ export default function SellPage() {
         {/* Selling Tips */}
         <Card className="bg-blue-50 border-blue-200">
           <CardContent className="p-4">
-            <h3 className="font-medium text-blue-900 mb-2">💡 Selling Tips</h3>
+            <h3 className="font-medium text-blue-900 mb-2">💡 {t("sellingTips")}</h3>
             <ul className="text-sm text-blue-700 space-y-1">
-              <li>• Take clear, well-lit photos from multiple angles</li>
-              <li>• Write detailed descriptions to attract buyers</li>
-              <li>• Price competitively by checking similar items</li>
-              <li>• Respond quickly to buyer messages</li>
+              <li>• {t("tip1")}</li>
+              <li>• {t("tip2")}</li>
+              <li>• {t("tip3")}</li>
+              <li>• {t("tip4")}</li>
             </ul>
           </CardContent>
         </Card>
@@ -212,7 +215,7 @@ export default function SellPage() {
           onClick={handleSubmit}
           disabled={!title || !price || !category || !condition || !description}
         >
-          List Item for Sale
+          {t("listItem")}
         </Button>
       </div>
     </div>

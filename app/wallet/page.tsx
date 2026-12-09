@@ -1,11 +1,16 @@
+"use client"
+
 import { ArrowLeft, ArrowUpRight, ArrowDownLeft, Plus, QrCode, Send, Wallet } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Separator } from "@/components/ui/separator"
+import { useLanguage } from "@/components/language-provider"
+import { LanguageSwitcher } from "@/components/language-switcher"
 
 export default function WalletPage() {
+  const { t } = useLanguage()
   const transactions = [
     {
       id: 1,
@@ -55,7 +60,7 @@ export default function WalletPage() {
               <ArrowLeft className="w-5 h-5" />
             </Button>
           </Link>
-          <h1 className="text-lg font-semibold">My Wallet</h1>
+          <div className="flex items-center gap-2"><h1 className="text-lg font-semibold">{t("myWallet")}</h1><LanguageSwitcher /></div>
           <Button variant="ghost" size="icon">
             <QrCode className="w-5 h-5" />
           </Button>
@@ -69,7 +74,7 @@ export default function WalletPage() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center space-x-2">
                 <Wallet className="w-6 h-6" />
-                <span className="text-lg font-medium">Pi Balance</span>
+                <span className="text-lg font-medium">{t("piBalance")}</span>
               </div>
               <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center">
                 <span className="text-white font-bold">π</span>
@@ -99,13 +104,13 @@ export default function WalletPage() {
           <Card>
             <CardContent className="p-4 text-center">
               <div className="text-2xl font-bold text-green-600 mb-1">+485 π</div>
-              <div className="text-sm text-muted-foreground">This Month Earned</div>
+              <div className="text-sm text-muted-foreground">{t("earnedMonth")}</div>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-4 text-center">
               <div className="text-2xl font-bold text-blue-600 mb-1">-235 π</div>
-              <div className="text-sm text-muted-foreground">This Month Spent</div>
+              <div className="text-sm text-muted-foreground">{t("spentMonth")}</div>
             </CardContent>
           </Card>
         </div>
@@ -114,9 +119,9 @@ export default function WalletPage() {
       {/* Recent Transactions */}
       <div className="px-4 mb-20">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-semibold">Recent Transactions</h2>
+          <h2 className="text-lg font-semibold">{t("recentTransactions")}</h2>
           <Button variant="ghost" size="sm">
-            View All
+            {t("viewAllTransactions")}
           </Button>
         </div>
 
@@ -138,7 +143,7 @@ export default function WalletPage() {
                       )}
                     </div>
                     <div>
-                      <div className="font-medium text-sm">{transaction.description}</div>
+                      <div className="font-medium text-sm">{transaction.type === "received" ? t("received") : t("sent")} · {transaction.description}</div>
                       <div className="text-xs text-muted-foreground">{transaction.item}</div>
                       <div className="text-xs text-muted-foreground">{transaction.date}</div>
                     </div>
@@ -150,7 +155,7 @@ export default function WalletPage() {
                       {transaction.amount} π
                     </div>
                     <Badge variant="secondary" className="text-xs">
-                      {transaction.status}
+                      {t("completed")}
                     </Badge>
                   </div>
                 </div>
