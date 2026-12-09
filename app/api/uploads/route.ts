@@ -9,6 +9,12 @@ export async function POST(request: NextRequest) {
     if (!hasValidMutationOrigin(request)) return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 403 })
     const user = await getAuthenticatedUser(request)
     if (!user) return NextResponse.json({ error: "ابتدا وارد حساب شوید." }, { status: 401 })
+
+    const contentLength = Number(request.headers.get("content-length") ?? 0)
+    if (contentLength > 6 * 1024 * 1024) {
+      return NextResponse.json({ error: "حجم درخواست بیش از حد مجاز است." }, { status: 413 })
+    }
+
     const token = getAccessToken(request)!
     const form = await request.formData()
     const file = form.get("file")
@@ -26,6 +32,7 @@ export async function POST(request: NextRequest) {
     if ((file.type === "image/jpeg" && !isJpeg) || (file.type === "image/png" && !isPng) || (file.type === "image/webp" && !isWebp)) {
       return NextResponse.json({ error: "محتوای فایل با نوع تصویر اعلام‌شده مطابقت ندارد." }, { status: 400 })
     }
+
     const path = `${user.id}/${randomUUID()}.${extension}`
     const { url, anonKey } = getSupabaseConfig()
     const response = await fetch(`${url}/storage/v1/object/product-images/${path}`, {
