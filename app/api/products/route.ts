@@ -9,6 +9,8 @@ export async function GET(request: NextRequest) {
     const mine = request.nextUrl.searchParams.get("mine") === "true"
     let token: string | undefined
     let query = "select=id,title,description,price,category,condition,location,image_urls,status,created_at,seller_id&status=eq.active&order=created_at.desc"
+    const category = request.nextUrl.searchParams.get("category")
+    if (category && !mine) query += "&category=eq." + encodeURIComponent(category)
     if (mine) {
       const user = await getAuthenticatedUser(request)
       if (!user) return NextResponse.json({ error: "برای مشاهده آگهی‌های خود وارد حساب شوید." }, { status: 401 })
