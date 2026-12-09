@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getAccessToken, getAuthenticatedUser, getSupabaseConfig, hasValidMutationOrigin, supabaseHeaders } from "@/lib/supabase-rest"
+import { getAccessToken, getAuthenticatedUser, getSupabaseConfig, hasValidMutationOrigin, isOwnedProductImageUrl, supabaseHeaders } from "@/lib/supabase-rest"
 
 export const dynamic = "force-dynamic"
 
@@ -31,7 +31,7 @@ export async function PATCH(request: NextRequest, context: Context) {
     const body = await request.json()
     const allowed = ["title", "description", "price", "category", "condition", "location", "image_urls", "status"]
     const update = Object.fromEntries(Object.entries(body).filter(([key]) => allowed.includes(key)))
-    if ("price" in update && (!Number.isFinite(Number(update.price)) || Number(update.price) <= 0)) {
+    if ("title" in update && (typeof update.title !== "string" || update.title.trim().length < 3 || update.title.trim().length > 120)) return NextResponse.json({ error: "عنوان کالا معتبر نیست." }, { status: 400 })\n    if ("description" in update && (typeof update.description !== "string" || update.description.trim().length < 10 || update.description.trim().length > 5000)) return NextResponse.json({ error: "توضیحات کالا معتبر نیست." }, { status: 400 })\n    if ("image_urls" in update && (!Array.isArray(update.image_urls) || update.image_urls.length > 5 || update.image_urls.some((item: unknown) => !isOwnedProductImageUrl(item, user.id)))) return NextResponse.json({ error: "تصاویر باید از مسیر آپلود امن همین حساب انتخاب شوند." }, { status: 400 })\n    if ("price" in update && (!Number.isFinite(Number(update.price)) || Number(update.price) <= 0 || Number(update.price) > 1000000000)) {
       return NextResponse.json({ error: "قیمت معتبر نیست." }, { status: 400 })
     }
     const { url } = getSupabaseConfig()
