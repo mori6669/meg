@@ -3,7 +3,8 @@ import { getSupabaseConfig, hasValidMutationOrigin } from "@/lib/supabase-rest"
 
 export const dynamic = "force-dynamic"
 
-export async function POST(request: NextRequest) {\n  if (!hasValidMutationOrigin(request)) return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 403 })
+export async function POST(request: NextRequest) {
+  if (!hasValidMutationOrigin(request)) return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 403 })
   const refreshToken = request.cookies.get("meg-refresh-token")?.value
   if (!refreshToken) return NextResponse.json({ error: "نشست منقضی شده است. دوباره وارد شوید." }, { status: 401 })
   try {
