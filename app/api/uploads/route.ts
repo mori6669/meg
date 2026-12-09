@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto"
 import { NextRequest, NextResponse } from "next/server"
-import { getAuthenticatedUser, getSupabaseConfig } from "@/lib/supabase-rest"
+import { getAccessToken, getAuthenticatedUser, getSupabaseConfig } from "@/lib/supabase-rest"
 
 export const runtime = "nodejs"
 
@@ -8,7 +8,7 @@ export async function POST(request: NextRequest) {
   try {
     const user = await getAuthenticatedUser(request)
     if (!user) return NextResponse.json({ error: "ابتدا وارد حساب شوید." }, { status: 401 })
-    const token = request.headers.get("authorization")!.slice(7)
+    const token = getAccessToken(request)!
     const form = await request.formData()
     const file = form.get("file")
     if (!(file instanceof File)) return NextResponse.json({ error: "فایلی انتخاب نشده است." }, { status: 400 })
