@@ -49,3 +49,18 @@ export function hasValidMutationOrigin(request: NextRequest) {
     return false
   }
 }
+
+export function isOwnedProductImageUrl(value: unknown, userId: string) {
+  if (typeof value !== "string" || value.length > 2048) return false
+  try {
+    const { url } = getSupabaseConfig()
+    const candidate = new URL(value)
+    const project = new URL(url)
+    return candidate.origin === project.origin
+      && candidate.pathname.startsWith(`/storage/v1/object/public/product-images/${userId}/`)
+      && !candidate.search
+      && !candidate.hash
+  } catch {
+    return false
+  }
+}
