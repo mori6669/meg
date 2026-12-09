@@ -6,6 +6,7 @@ export const runtime = "nodejs"
 
 export async function POST(request: NextRequest) {
   try {
+    if (!hasValidMutationOrigin(request)) return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 403 })
     const user = await getAuthenticatedUser(request)
     if (!user) return NextResponse.json({ error: "ابتدا وارد حساب شوید." }, { status: 401 })
     const token = getAccessToken(request)!
