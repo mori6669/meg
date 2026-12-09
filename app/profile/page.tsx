@@ -24,6 +24,7 @@ const labels = {
   en: { loading: "Loading account...", error: "Could not load profile.", login: "Sign in to view your profile.", listings: "My listings", messages: "Messages", wallet: "Wallet", categories: "Categories", signOut: "Sign out", member: "Member since", verified: "Email verified", unverified: "Email not verified", noName: "MEG member", back: "Home", retry: "Try again" },
   ar: { loading: "جارٍ تحميل الحساب...", error: "تعذر تحميل الملف الشخصي.", login: "سجّل الدخول لعرض ملفك الشخصي.", listings: "إعلاناتي", messages: "الرسائل", wallet: "المحفظة", categories: "الفئات", signOut: "تسجيل الخروج", member: "عضو منذ", verified: "البريد الإلكتروني موثّق", unverified: "البريد الإلكتروني غير موثّق", noName: "عضو MEG", back: "الرئيسية", retry: "إعادة المحاولة" },
   de: { loading: "Konto wird geladen...", error: "Profil konnte nicht geladen werden.", login: "Bitte anmelden, um das Profil zu sehen.", listings: "Meine Anzeigen", messages: "Nachrichten", wallet: "Wallet", categories: "Kategorien", signOut: "Abmelden", member: "Mitglied seit", verified: "E-Mail bestätigt", unverified: "E-Mail nicht bestätigt", noName: "MEG-Mitglied", back: "Startseite", retry: "Erneut versuchen" },
+ zh:{loading:"正在加载账户...",error:"无法加载个人资料。",login:"请登录以查看个人资料。",listings:"我的商品",messages:"消息",wallet:"钱包",categories:"商品分类",signOut:"退出登录",member:"加入时间",verified:"邮箱已验证",unverified:"邮箱尚未验证",noName:"MEG 用户",back:"首页",retry:"重试"}
 } as const
 
 export default function ProfilePage() {

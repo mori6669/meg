@@ -7,7 +7,7 @@ import { productRequest, type Product } from "@/lib/product-client"
 import { useLanguage } from "@/components/language-provider"
 import { LanguageSwitcher } from "@/components/language-switcher"
 
-const labels={fa:{title:"همه کالاها",search:"جست‌وجو در کالاها...",empty:"کالایی پیدا نشد.",error:"دریافت کالاها ناموفق بود."},en:{title:"All products",search:"Search listings...",empty:"No products found.",error:"Could not load products."},ar:{title:"جميع المنتجات",search:"ابحث في المنتجات...",empty:"لم يتم العثور على منتجات.",error:"تعذر تحميل المنتجات."},de:{title:"Alle Produkte",search:"Anzeigen durchsuchen...",empty:"Keine Produkte gefunden.",error:"Produkte konnten nicht geladen werden."}} as const
+const labels={fa:{title:"همه کالاها",search:"جست‌وجو در کالاها...",empty:"کالایی پیدا نشد.",error:"دریافت کالاها ناموفق بود."},en:{title:"All products",search:"Search listings...",empty:"No products found.",error:"Could not load products."},ar:{title:"جميع المنتجات",search:"ابحث في المنتجات...",empty:"لم يتم العثور على منتجات.",error:"تعذر تحميل المنتجات."},de:{title:"Alle Produkte",search:"Anzeigen durchsuchen...",empty:"Keine Produkte gefunden.",error:"Produkte konnten nicht geladen werden."}, zh:{title:"全部商品",search:"搜索商品...",empty:"未找到商品。",error:"无法加载商品。"}} as const
 
 export default function ProductsPage(){
  const {locale,dir}=useLanguage(); const t=labels[locale]

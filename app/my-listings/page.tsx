@@ -11,7 +11,8 @@ const words = {
  fa:{title:"آگهی‌های من",empty:"هنوز کالایی ثبت نکرده‌اید.",sell:"ثبت کالای جدید",loading:"در حال دریافت...",confirm:"این آگهی حذف شود؟",error:"دریافت اطلاعات ناموفق بود.",saved:"ذخیره تغییرات",cancel:"انصراف",remove:"حذف",edit:"ویرایش"},
  en:{title:"My listings",empty:"You haven't listed any items yet.",sell:"List an item",loading:"Loading...",confirm:"Delete this listing?",error:"Could not load listings.",saved:"Save changes",cancel:"Cancel",remove:"Delete",edit:"Edit"},
  ar:{title:"إعلاناتي",empty:"لم تقم بإضافة منتجات بعد.",sell:"أضف منتجاً",loading:"جارٍ التحميل...",confirm:"هل تريد حذف هذا الإعلان؟",error:"تعذر تحميل الإعلانات.",saved:"حفظ التغييرات",cancel:"إلغاء",remove:"حذف",edit:"تعديل"},
- de:{title:"Meine Anzeigen",empty:"Sie haben noch keine Artikel eingestellt.",sell:"Artikel einstellen",loading:"Wird geladen...",confirm:"Diese Anzeige löschen?",error:"Anzeigen konnten nicht geladen werden.",saved:"Änderungen speichern",cancel:"Abbrechen",remove:"Löschen",edit:"Bearbeiten"}
+ de:{title:"Meine Anzeigen",empty:"Sie haben noch keine Artikel eingestellt.",sell:"Artikel einstellen",loading:"Wird geladen...",confirm:"Diese Anzeige löschen?",error:"Anzeigen konnten nicht geladen werden.",saved:"Änderungen speichern",cancel:"Abbrechen",remove:"Löschen",edit:"Bearbeiten"},
+ zh:{title:"我的商品",empty:"您尚未发布商品。",sell:"发布商品",loading:"加载中...",confirm:"确定删除此商品吗？",error:"无法加载商品。",saved:"保存更改",cancel:"取消",remove:"删除",edit:"编辑"}
 } as const
 
 export default function MyListingsPage() {

@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react"
 
-export type Locale = "fa" | "en" | "ar" | "de"
+export type Locale = "fa" | "en" | "ar" | "de" | "zh"
 
 const messages: Record<Locale, Record<string, string>> = {
   fa: {
@@ -108,7 +108,28 @@ const messages: Record<Locale, Record<string, string>> = {
     viewAllTransactions: "Alle anzeigen", received: "Erhalten", sent: "Gesendet", completed: "Abgeschlossen",
     language: "Sprache", persian: "Persisch", english: "Englisch", arabic: "Arabisch", german: "Deutsch",
     currencyApprox: "Ca."
-  }
+  },
+  zh: {
+    home: "首页", categories: "商品分类", sell: "发布商品", wallet: "钱包", profile: "个人中心",
+    search: "搜索商品...", featured: "精选商品", viewAll: "查看全部", items: "件商品",
+    electronics: "电子产品", fashion: "服装", homeGoods: "家居与厨房", sports: "运动", books: "图书", toys: "玩具",
+    by: "卖家：", productDescription: "商品描述", condition: "商品状况", category: "分类", location: "地点", posted: "发布时间",
+    likeNew: "近乎全新", chat: "聊天", chatSeller: "联系卖家", buyNow: "立即购买", specifications: "规格",
+    safeTrading: "安全交易提示", safeTradingText: "请在公共场所交接商品，付款前检查商品，并妥善保护账户信息。",
+    sales: "销售", purchases: "购买", earned: "收入", verifiedSeller: "已认证卖家", memberSince: "加入时间",
+    verified: "已认证", myListings: "我的商品", favorites: "收藏", messages: "消息", reviews: "评价",
+    safety: "安全中心", settings: "设置", signOut: "退出登录", sellItem: "发布商品", photos: "图片",
+    addPhotos: "最多添加 5 张商品图片", addPhoto: "添加图片", itemDetails: "商品详情", title: "商品名称",
+    titlePlaceholder: "您要出售什么？", selectCategory: "选择分类", selectCondition: "选择商品状况",
+    description: "描述", descriptionPlaceholder: "请详细描述商品...", pricing: "定价", pricePi: "Pi 价格",
+    sellingTips: "销售建议", tip1: "从不同角度拍摄清晰明亮的照片", tip2: "详细描述商品以建立买家信任",
+    tip3: "参考类似商品的价格", tip4: "及时回复买家消息", listItem: "发布商品",
+    new: "全新", good: "良好", fair: "一般", poor: "需要维修", myWallet: "我的钱包", piBalance: "Pi 余额",
+    send: "发送", addPi: "添加 Pi", earnedMonth: "本月收入", spentMonth: "本月支出",
+    recentTransactions: "最近交易", viewAllTransactions: "查看全部", received: "已收款", sent: "已发送",
+    completed: "已完成", language: "语言", persian: "波斯语", english: "英语", arabic: "阿拉伯语",
+    german: "德语", chinese: "中文", currencyApprox: "约"
+  },
 }
 
 type LanguageContextValue = {
@@ -125,12 +146,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const saved = window.localStorage.getItem("meg-locale") as Locale | null
-    if (saved && ["fa", "en", "ar", "de"].includes(saved)) setLocale(saved)
+    if (saved && ["fa", "en", "ar", "de", "zh"].includes(saved)) setLocale(saved)
   }, [])
 
   useEffect(() => {
     const dir = locale === "fa" || locale === "ar" ? "rtl" : "ltr"
-    document.documentElement.lang = locale
+    document.documentElement.lang = locale === "zh" ? "zh-CN" : locale
     document.documentElement.dir = dir
     window.localStorage.setItem("meg-locale", locale)
   }, [locale])
