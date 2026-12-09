@@ -1,141 +1,111 @@
 "use client"
 
-import { ArrowLeft, Settings, Star, Package, Heart, MessageCircle, Shield, ChevronRight } from "lucide-react"
-import { useRouter } from "next/navigation"
+import { useEffect, useState } from "react"
+import { ArrowLeft, Package, MessageCircle, Wallet, Grid3X3, LogOut, Loader2, Mail, ShieldCheck, ShieldAlert } from "lucide-react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Badge } from "@/components/ui/badge"
 import { useLanguage } from "@/components/language-provider"
 import { LanguageSwitcher } from "@/components/language-switcher"
 
+type Profile = {
+  id: string
+  email: string | null
+  display_name: string | null
+  avatar_url: string | null
+  created_at: string | null
+  email_verified: boolean
+}
+
+const labels = {
+  fa: { loading: "در حال دریافت اطلاعات حساب...", error: "دریافت پروفایل ناموفق بود.", login: "برای مشاهده پروفایل وارد حساب شوید.", listings: "آگهی‌های من", messages: "پیام‌ها", wallet: "کیف پول", categories: "دسته‌بندی‌ها", signOut: "خروج از حساب", member: "عضویت از", verified: "ایمیل تأیید شده", unverified: "ایمیل هنوز تأیید نشده", noName: "کاربر MEG", back: "خانه", retry: "تلاش دوباره" },
+  en: { loading: "Loading account...", error: "Could not load profile.", login: "Sign in to view your profile.", listings: "My listings", messages: "Messages", wallet: "Wallet", categories: "Categories", signOut: "Sign out", member: "Member since", verified: "Email verified", unverified: "Email not verified", noName: "MEG member", back: "Home", retry: "Try again" },
+  ar: { loading: "جارٍ تحميل الحساب...", error: "تعذر تحميل الملف الشخصي.", login: "سجّل الدخول لعرض ملفك الشخصي.", listings: "إعلاناتي", messages: "الرسائل", wallet: "المحفظة", categories: "الفئات", signOut: "تسجيل الخروج", member: "عضو منذ", verified: "البريد الإلكتروني موثّق", unverified: "البريد الإلكتروني غير موثّق", noName: "عضو MEG", back: "الرئيسية", retry: "إعادة المحاولة" },
+  de: { loading: "Konto wird geladen...", error: "Profil konnte nicht geladen werden.", login: "Bitte anmelden, um das Profil zu sehen.", listings: "Meine Anzeigen", messages: "Nachrichten", wallet: "Wallet", categories: "Kategorien", signOut: "Abmelden", member: "Mitglied seit", verified: "E-Mail bestätigt", unverified: "E-Mail nicht bestätigt", noName: "MEG-Mitglied", back: "Startseite", retry: "Erneut versuchen" },
+} as const
+
 export default function ProfilePage() {
-  const { t } = useLanguage()
+  const { locale, dir } = useLanguage()
+  const t = labels[locale]
   const router = useRouter()
+  const [profile, setProfile] = useState<Profile | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState("")
+
+  async function loadProfile() {
+    setLoading(true)
+    setError("")
+    try {
+      const response = await fetch("/api/profile", { credentials: "same-origin", cache: "no-store" })
+      const data = await response.json()
+      if (response.status === 401) {
+        router.replace("/login")
+        return
+      }
+      if (!response.ok) throw new Error(data.error || t.error)
+      setProfile(data.profile)
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : t.error)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  useEffect(() => { void loadProfile() }, [])
+
   async function signOut() {
     await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" })
     router.replace("/login")
     router.refresh()
   }
-  const userStats = {
-    rating: 4.9,
-    totalSales: 47,
-    totalPurchases: 23,
-    memberSince: "Jan 2024",
-  }
 
   const menuItems = [
-    { icon: Package, label: "myListings", count: 12, href: "/my-listings" },
-    { icon: Heart, label: "favorites", count: 8, href: "/favorites" },
-    { icon: MessageCircle, label: "messages", count: 3, href: "/messages" },
-    { icon: Star, label: "reviews", count: 47, href: "/reviews" },
-    { icon: Shield, label: "safety", href: "/safety" },
-    { icon: Settings, label: "settings", href: "/settings" },
+    { icon: Package, label: t.listings, href: "/my-listings" },
+    { icon: MessageCircle, label: t.messages, href: "/messages" },
+    { icon: Wallet, label: t.wallet, href: "/wallet" },
+    { icon: Grid3X3, label: t.categories, href: "/categories" },
   ]
 
+  const displayName = profile?.display_name || profile?.email?.split("@")[0] || t.noName
+  const joined = profile?.created_at
+    ? new Date(profile.created_at).toLocaleDateString(locale === "fa" ? "fa-IR" : locale, { year: "numeric", month: "long" })
+    : null
+
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-background border-b px-4 py-3">
-        <div className="flex items-center justify-between">
-          <Link href="/">
-            <Button variant="ghost" size="icon">
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-          </Link>
-          <div className="flex items-center gap-2"><h1 className="text-lg font-semibold">{t("profile")}</h1><LanguageSwitcher /></div>
-          <Link href="/settings">
-            <Button variant="ghost" size="icon">
-              <Settings className="w-5 h-5" />
-            </Button>
-          </Link>
-        </div>
+    <main dir={dir} className="min-h-screen bg-background">
+      <header className="sticky top-0 z-10 flex items-center justify-between border-b bg-background px-4 py-3">
+        <Link href="/" className="inline-flex items-center gap-2 text-sm"><ArrowLeft className="h-4 w-4" />{t.back}</Link>
+        <LanguageSwitcher />
       </header>
-
-      {/* Profile Header */}
-      <div className="p-6 text-center">
-        <Avatar className="w-24 h-24 mx-auto mb-4">
-          <AvatarImage src="/placeholder.svg?height=96&width=96" />
-          <AvatarFallback className="text-2xl">JD</AvatarFallback>
-        </Avatar>
-        <h2 className="text-xl font-semibold mb-1">John Doe</h2>
-        <p className="text-muted-foreground mb-3">@johndoe_trader</p>
-
-        <div className="flex items-center justify-center space-x-1 mb-4">
-          <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-          <span className="font-medium">{userStats.rating}</span>
-          <span className="text-muted-foreground">({userStats.totalSales} reviews)</span>
-        </div>
-
-        <div className="flex justify-center space-x-6 text-center">
-          <div>
-            <div className="text-xl font-bold text-green-600">{userStats.totalSales}</div>
-            <div className="text-xs text-muted-foreground">Sales</div>
-          </div>
-          <div>
-            <div className="text-xl font-bold text-blue-600">{userStats.totalPurchases}</div>
-            <div className="text-xs text-muted-foreground">Purchases</div>
-          </div>
-          <div>
-            <div className="text-xl font-bold text-purple-600">1,250π</div>
-            <div className="text-xs text-muted-foreground">Earned</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Verification Status */}
-      <div className="px-4 mb-6">
-        <Card className="bg-green-50 border-green-200">
-          <CardContent className="p-4">
-            <div className="flex items-center space-x-3">
-              <Shield className="w-5 h-5 text-green-600" />
-              <div>
-                <h3 className="font-medium text-green-900">{t("verifiedSeller")}</h3>
-                <p className="text-sm text-green-700">{t("memberSince")} {userStats.memberSince}</p>
+      <div className="mx-auto max-w-2xl px-4 py-8">
+        {loading ? <div className="flex items-center justify-center gap-2 py-16 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin" />{t.loading}</div>
+          : error ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-700">{error}<Button onClick={() => void loadProfile()} variant="outline" className="mt-4 block">{t.retry}</Button></div>
+          : profile ? <>
+            <section className="mb-7 text-center">
+              <Avatar className="mx-auto mb-4 h-24 w-24">
+                {profile.avatar_url && <AvatarImage src={profile.avatar_url} alt={displayName} />}
+                <AvatarFallback className="text-2xl">{displayName.slice(0, 2).toUpperCase()}</AvatarFallback>
+              </Avatar>
+              <h1 className="text-xl font-bold">{displayName}</h1>
+              {profile.email && <p className="mt-1 text-sm text-muted-foreground">{profile.email}</p>}
+              <div className="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs">
+                <span className="inline-flex items-center gap-1 rounded-full border px-3 py-1.5">
+                  {profile.email_verified ? <ShieldCheck className="h-4 w-4 text-green-600" /> : <ShieldAlert className="h-4 w-4 text-amber-600" />}
+                  {profile.email_verified ? t.verified : t.unverified}
+                </span>
+                {joined && <span className="rounded-full border px-3 py-1.5">{t.member}: {joined}</span>}
               </div>
-              <Badge className="ml-auto bg-green-100 text-green-800">{t("verified")}</Badge>
-            </div>
-          </CardContent>
-        </Card>
+            </section>
+            <section className="space-y-2">
+              {menuItems.map(item => <Link key={item.href} href={item.href}>
+                <Card className="transition hover:shadow-sm"><CardContent className="flex items-center gap-3 p-4"><item.icon className="h-5 w-5 text-muted-foreground" /><span className="font-medium">{item.label}</span><span className="ms-auto text-muted-foreground">‹</span></CardContent></Card>
+              </Link>)}
+            </section>
+            <Button onClick={() => void signOut()} variant="outline" className="mt-6 w-full text-red-600">{t.signOut}<LogOut className="ms-2 h-4 w-4" /></Button>
+          </> : <p className="py-12 text-center text-sm text-muted-foreground">{t.login}</p>}
       </div>
-
-      {/* Menu Items */}
-      <div className="px-4 space-y-2 mb-20">
-        {menuItems.map((item, index) => (
-          <div key={index}>
-            <Link href={item.href}>
-              <Card className="hover:shadow-sm transition-shadow">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <item.icon className="w-5 h-5 text-muted-foreground" />
-                      <span className="font-medium">{t(item.label)}</span>
-                      {item.count && (
-                        <Badge variant="secondary" className="text-xs">
-                          {item.count}
-                        </Badge>
-                      )}
-                    </div>
-                    <ChevronRight className="w-4 h-4 text-muted-foreground" />
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-            {index < menuItems.length - 1 && <div className="h-1"></div>}
-          </div>
-        ))}
-      </div>
-
-      {/* Logout Button */}
-      <div className="px-4 mb-20">
-        <Button onClick={() => void signOut()} variant="outline" className="w-full text-red-600 border-red-200 hover:bg-red-50 bg-transparent">
-          خروج از حساب
-        </Button>
-      </div>
-
-      {/* Bottom Navigation Spacer */}
-      <div className="h-20"></div>
-    </div>
+    </main>
   )
 }
