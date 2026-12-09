@@ -1,3 +1,5 @@
+"use client"
+
 import { ArrowLeft, Heart, Share, MessageCircle, Shield } from "lucide-react"
 import Link from "next/link"
 import Image from "next/image"
@@ -5,8 +7,11 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { useLanguage } from "@/components/language-provider"
+import { LanguageSwitcher } from "@/components/language-switcher"
 
 export default function ProductPage({ params }: { params: { id: string } }) {
+  const { t } = useLanguage()
   const product = {
     id: params.id,
     title: "iPhone 14 Pro - 256GB Space Black",
@@ -48,14 +53,14 @@ export default function ProductPage({ params }: { params: { id: string } }) {
               <ArrowLeft className="w-5 h-5" />
             </Button>
           </Link>
-          <div className="flex items-center space-x-2">
+          <div className="flex items-center gap-2"><LanguageSwitcher /><div className="flex items-center space-x-2">
             <Button variant="ghost" size="icon">
               <Share className="w-5 h-5" />
             </Button>
             <Button variant="ghost" size="icon">
               <Heart className="w-5 h-5" />
             </Button>
-          </div>
+          </div></div>
         </div>
       </header>
 
@@ -132,13 +137,13 @@ export default function ProductPage({ params }: { params: { id: string } }) {
 
         {/* Description */}
         <div>
-          <h3 className="font-semibold mb-2">Description</h3>
+          <h3 className="font-semibold mb-2">{t("productDescription")}</h3>
           <p className="text-muted-foreground leading-relaxed">{product.description}</p>
         </div>
 
         {/* Specifications */}
         <div>
-          <h3 className="font-semibold mb-2">Specifications</h3>
+          <h3 className="font-semibold mb-2">{t("specifications")}</h3>
           <div className="space-y-2">
             {product.specifications.map((spec, index) => (
               <div key={index} className="flex items-center space-x-2 text-sm">
@@ -155,9 +160,9 @@ export default function ProductPage({ params }: { params: { id: string } }) {
             <div className="flex items-start space-x-3">
               <Shield className="w-5 h-5 text-blue-600 mt-0.5" />
               <div>
-                <h4 className="font-medium text-blue-900 mb-1">Safe Trading Tips</h4>
+                <h4 className="font-medium text-blue-900 mb-1">{t("safeTrading")}</h4>
                 <p className="text-sm text-blue-700">
-                  Meet in public places, inspect items before payment, and use MEG Market's secure Pi payment system.
+                  {t("safeTradingText")}
                 </p>
               </div>
             </div>
@@ -170,10 +175,10 @@ export default function ProductPage({ params }: { params: { id: string } }) {
         <div className="flex space-x-3">
           <Button variant="outline" className="flex-1 bg-transparent">
             <MessageCircle className="w-4 h-4 mr-2" />
-            Chat with Seller
+            {t("chatSeller")}
           </Button>
           <Button className="flex-1 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600">
-            Buy Now - {product.price} π
+            {t("buyNow")} - {product.price} π
           </Button>
         </div>
       </div>
