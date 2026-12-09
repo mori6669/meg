@@ -49,7 +49,8 @@ export async function POST(request: NextRequest) {
     if (!Number.isFinite(price) || price <= 0 || price > 1000000000) {
       return NextResponse.json({ error: "قیمت واردشده معتبر نیست." }, { status: 400 })
     }
-    if (!category || !condition) return NextResponse.json({ error: "دسته‌بندی و وضعیت کالا الزامی است." }, { status: 400 })\n    if (imageUrls.length > 5 || imageUrls.some((item: unknown) => !isOwnedProductImageUrl(item, user.id))) return NextResponse.json({ error: "تصاویر باید از مسیر آپلود امن همین حساب انتخاب شوند." }, { status: 400 })
+    if (!category || !condition) return NextResponse.json({ error: "دسته‌بندی و وضعیت کالا الزامی است." }, { status: 400 })
+    if (imageUrls.length > 5 || imageUrls.some((item: unknown) => !isOwnedProductImageUrl(item, user.id))) return NextResponse.json({ error: "تصاویر باید از مسیر آپلود امن همین حساب انتخاب شوند." }, { status: 400 })
 
     const { url } = getSupabaseConfig()
     const token = getAccessToken(request)!
