@@ -6,15 +6,9 @@ import { ArrowLeft, Loader2, Search } from "lucide-react"
 import { productRequest, type Product } from "@/lib/product-client"
 import { useLanguage } from "@/components/language-provider"
 import { LanguageSwitcher } from "@/components/language-switcher"
+import { marketCategories } from "@/lib/market-categories"
 
-const categoryDefinitions = [
-  { id: "electronics", icon: "📱", labels: { fa: "الکترونیک", en: "Electronics", ar: "إلكترونيات", de: "Elektronik", zh: "电子产品" } },
-  { id: "fashion", icon: "👕", labels: { fa: "مد و پوشاک", en: "Fashion", ar: "الأزياء", de: "Mode", zh: "服装" } },
-  { id: "home", icon: "🏠", labels: { fa: "خانه و آشپزخانه", en: "Home & Kitchen", ar: "المنزل والمطبخ", de: "Haus & Küche", zh: "家居与厨房" } },
-  { id: "sports", icon: "⚽", labels: { fa: "ورزش", en: "Sports", ar: "الرياضة", de: "Sport", zh: "运动" } },
-  { id: "books", icon: "📚", labels: { fa: "کتاب", en: "Books", ar: "الكتب", de: "Bücher", zh: "图书" } },
-  { id: "toys", icon: "🧸", labels: { fa: "اسباب‌بازی", en: "Toys", ar: "الألعاب", de: "Spielzeug", zh: "玩具" } },
-] as const
+const categoryDefinitions = marketCategories
 
 const copy = {
   fa: { title: "دسته‌بندی کالاها", search: "جست‌وجوی دسته‌بندی...", count: "کالا", loading: "در حال دریافت دسته‌بندی‌ها...", error: "دریافت کالاها ناموفق بود.", all: "همه کالاها", back: "خانه" },
