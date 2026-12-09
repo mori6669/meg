@@ -28,7 +28,6 @@ export default function SellPage() {
     setBusy(true); setError("")
     const form = new FormData(event.currentTarget)
     try {
-      if (!window.localStorage.getItem("meg-access-token")) throw new Error(t.login)
       const imageUrls: string[] = []
       for (const file of files) {
         const upload = new FormData()
