@@ -1,6 +1,6 @@
 import { randomUUID } from "crypto"
 import { NextRequest, NextResponse } from "next/server"
-import { getAccessToken, getAuthenticatedUser, getSupabaseConfig } from "@/lib/supabase-rest"
+import { getAccessToken, getAuthenticatedUser, getSupabaseConfig, hasValidMutationOrigin } from "@/lib/supabase-rest"
 
 export const runtime = "nodejs"
 
