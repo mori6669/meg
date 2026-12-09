@@ -29,7 +29,7 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const api = {
-  products: () => request<{ products: Product[] }>("/api/products"),
+  products: (category?: string) => request<{ products: Product[] }>(`/api/products${category ? `?category=${encodeURIComponent(category)}` : ""}`),
   product: (id: string) => request<{ product: Product }>(`/api/products/${encodeURIComponent(id)}`),
   profile: () => request<{ profile: { id: string; email: string | null; display_name: string | null; email_verified: boolean } }>("/api/profile"),
   createProduct: (payload: Pick<Product, "title" | "description" | "price" | "category" | "condition" | "location">) =>
