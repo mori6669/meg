@@ -21,7 +21,6 @@ export function LanguageSwitcher() {
         <option value="ar">{t("arabic")}</option>
         <option value="de">{t("german")}</option>
         <option value="zh">{t("chinese")}</option>
-        <option value="zh">{t("chinese")}</option>
       </select>
     </label>
   )
