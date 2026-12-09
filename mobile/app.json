@@ -1,0 +1,25 @@
+{
+  "expo": {
+    "name": "MEG Market",
+    "slug": "meg-market",
+    "scheme": "megmarket",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "newArchEnabled": true,
+    "plugins": [
+      "expo-router",
+      ["expo-secure-store", { "configureAndroidBackup": true }]
+    ],
+    "android": {
+      "package": "com.megmarket.app",
+      "versionCode": 1,
+      "edgeToEdgeEnabled": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "REPLACE_WITH_EAS_PROJECT_ID"
+      }
+    }
+  }
+}
