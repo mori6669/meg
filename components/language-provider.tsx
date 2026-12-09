@@ -108,7 +108,7 @@ const messages: Record<Locale, Record<string, string>> = {
     viewAllTransactions: "Alle anzeigen", received: "Erhalten", sent: "Gesendet", completed: "Abgeschlossen",
     language: "Sprache", persian: "Persisch", english: "Englisch", arabic: "Arabisch", german: "Deutsch",
     currencyApprox: "Ca."
-  }
+  },
   zh: {
     home: "首页", categories: "商品分类", sell: "发布商品", wallet: "钱包", profile: "个人中心",
     search: "搜索商品...", featured: "精选商品", viewAll: "查看全部", items: "件商品",
