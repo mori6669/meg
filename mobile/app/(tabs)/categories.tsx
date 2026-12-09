@@ -3,7 +3,7 @@ import { Link } from "expo-router";
 
 const categories = [
   ["electronics","📱","الکترونیک"],["fashion","👕","مد و پوشاک"],["home","🏠","خانه و آشپزخانه"],
-  ["sports","⚽","ورزش"],["books","📚","کتاب"],["toys","🧸","اسباب‌بازی"],["vehicles","🚗","وسایل نقلیه"],["other","✨","سایر کالاها"],
+  ["sports","⚽","ورزش و تناسب اندام"],["books","📚","کتاب"],["toys","🧸","اسباب‌بازی"],["automotive","🚗","خودرو و لوازم جانبی"],["other","✨","سایر کالاها"],
 ];
 export default function CategoriesScreen() {
   return <View style={s.screen}><Text style={s.title}>دسته‌بندی کالاها</Text><Text style={s.subtitle}>دسته موردنظرت را انتخاب کن.</Text>
