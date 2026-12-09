@@ -7,6 +7,7 @@ import { ArrowLeft, ImagePlus, Loader2, X } from "lucide-react"
 import { productRequest } from "@/lib/product-client"
 import { useLanguage } from "@/components/language-provider"
 import { LanguageSwitcher } from "@/components/language-switcher"
+import { marketCategories } from "@/lib/market-categories"
 
 const copy = {
   fa: { title:"ثبت کالای جدید", intro:"اطلاعات کالا را وارد کنید تا آگهی شما ثبت شود.", name:"عنوان کالا", desc:"توضیحات", price:"قیمت (π)", category:"دسته‌بندی", condition:"وضعیت کالا", location:"موقعیت (اختیاری)", images:"تصاویر کالا", submit:"ثبت آگهی", saving:"در حال ثبت...", choose:"انتخاب کنید", categories:["الکترونیک","مد و پوشاک","خانه و آشپزخانه","ورزش","کتاب","اسباب‌بازی","خودرو","سایر"], conditions:["نو","در حد نو","خوب","قابل قبول","نیازمند تعمیر"], login:"برای ثبت کالا ابتدا وارد حساب شوید.", max:"حداکثر ۵ تصویر، هرکدام تا ۵ مگابایت." },
@@ -71,7 +72,7 @@ export default function SellPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div><label className="mb-2 block text-sm font-medium">{t.price}</label><input name="price" type="number" min="0.000001" step="any" required className="h-12 w-full rounded-xl border border-slate-200 px-4 outline-none focus:border-indigo-500"/></div>
             <div><label className="mb-2 block text-sm font-medium">{t.location}</label><input name="location" maxLength={160} className="h-12 w-full rounded-xl border border-slate-200 px-4 outline-none focus:border-indigo-500"/></div>
-            <div><label className="mb-2 block text-sm font-medium">{t.category}</label><select name="category" required defaultValue="" className="h-12 w-full rounded-xl border border-slate-200 bg-white px-3"><option value="" disabled>{t.choose}</option>{t.categories.map((v,i)=><option key={i} value={["electronics","fashion","home","sports","books","toys","automotive","other"][i]}>{v}</option>)}</select></div>
+            <div><label className="mb-2 block text-sm font-medium">{t.category}</label><select name="category" required defaultValue="" className="h-12 w-full rounded-xl border border-slate-200 bg-white px-3"><option value="" disabled>{t.choose}</option>{marketCategories.map(category=><option key={category.id} value={category.id}>{category.labels[locale]}</option>)}</select></div>
             <div><label className="mb-2 block text-sm font-medium">{t.condition}</label><select name="condition" required defaultValue="" className="h-12 w-full rounded-xl border border-slate-200 bg-white px-3"><option value="" disabled>{t.choose}</option>{t.conditions.map((v,i)=><option key={i} value={["new","like-new","good","fair","needs-repair"][i]}>{v}</option>)}</select></div>
           </div>
           <div>
