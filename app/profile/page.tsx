@@ -1,11 +1,16 @@
+"use client"
+
 import { ArrowLeft, Settings, Star, Package, Heart, MessageCircle, Shield, ChevronRight } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import { useLanguage } from "@/components/language-provider"
+import { LanguageSwitcher } from "@/components/language-switcher"
 
 export default function ProfilePage() {
+  const { t } = useLanguage()
   const userStats = {
     rating: 4.9,
     totalSales: 47,
@@ -32,7 +37,7 @@ export default function ProfilePage() {
               <ArrowLeft className="w-5 h-5" />
             </Button>
           </Link>
-          <h1 className="text-lg font-semibold">Profile</h1>
+          <div className="flex items-center gap-2"><h1 className="text-lg font-semibold">{t("profile")}</h1><LanguageSwitcher /></div>
           <Link href="/settings">
             <Button variant="ghost" size="icon">
               <Settings className="w-5 h-5" />
@@ -79,10 +84,10 @@ export default function ProfilePage() {
             <div className="flex items-center space-x-3">
               <Shield className="w-5 h-5 text-green-600" />
               <div>
-                <h3 className="font-medium text-green-900">Verified Seller</h3>
-                <p className="text-sm text-green-700">Member since {userStats.memberSince}</p>
+                <h3 className="font-medium text-green-900">{t("verifiedSeller")}</h3>
+                <p className="text-sm text-green-700">{t("memberSince")} {userStats.memberSince}</p>
               </div>
-              <Badge className="ml-auto bg-green-100 text-green-800">Verified</Badge>
+              <Badge className="ml-auto bg-green-100 text-green-800">{t("verified")}</Badge>
             </div>
           </CardContent>
         </Card>
