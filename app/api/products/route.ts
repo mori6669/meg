@@ -1,0 +1,67 @@
+import { NextRequest, NextResponse } from "next/server"
+import { getAuthenticatedUser, getSupabaseConfig, supabaseHeaders } from "@/lib/supabase-rest"
+
+export const dynamic = "force-dynamic"
+
+export async function GET(request: NextRequest) {
+  try {
+    const { url } = getSupabaseConfig()
+    const mine = request.nextUrl.searchParams.get("mine") === "true"
+    let token: string | undefined
+    let query = "select=id,title,description,price,category,condition,location,image_urls,status,created_at,seller_id&status=eq.active&order=created_at.desc"
+    if (mine) {
+      const user = await getAuthenticatedUser(request)
+      if (!user) return NextResponse.json({ error: "برای مشاهده آگهی‌های خود وارد حساب شوید." }, { status: 401 })
+      token = request.headers.get("authorization")?.slice(7)
+      query = "select=id,title,description,price,category,condition,location,image_urls,status,created_at,seller_id&seller_id=eq." + user.id + "&order=created_at.desc"
+    }
+    const response = await fetch(`${url}/rest/v1/products?${query}`, {
+      headers: supabaseHeaders(token),
+      cache: "no-store",
+    })
+    const data = await response.json()
+    if (!response.ok) return NextResponse.json({ error: data.message ?? "خطا در دریافت کالاها" }, { status: response.status })
+    return NextResponse.json({ products: data })
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "خطای سرور" }, { status: 503 })
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const user = await getAuthenticatedUser(request)
+    if (!user) return NextResponse.json({ error: "برای ثبت کالا ابتدا وارد حساب کاربری شوید." }, { status: 401 })
+    const body = await request.json()
+    const title = typeof body.title === "string" ? body.title.trim() : ""
+    const description = typeof body.description === "string" ? body.description.trim() : ""
+    const category = typeof body.category === "string" ? body.category : ""
+    const condition = typeof body.condition === "string" ? body.condition : ""
+    const price = Number(body.price)
+    const location = typeof body.location === "string" ? body.location.trim() : ""
+    const imageUrls = Array.isArray(body.image_urls) ? body.image_urls.filter((item: unknown) => typeof item === "string").slice(0, 5) : []
+
+    if (title.length < 3 || title.length > 120 || description.length < 10 || description.length > 5000) {
+      return NextResponse.json({ error: "عنوان باید حداقل ۳ و توضیحات حداقل ۱۰ نویسه باشد." }, { status: 400 })
+    }
+    if (!Number.isFinite(price) || price <= 0 || price > 1000000000) {
+      return NextResponse.json({ error: "قیمت واردشده معتبر نیست." }, { status: 400 })
+    }
+    if (!category || !condition) return NextResponse.json({ error: "دسته‌بندی و وضعیت کالا الزامی است." }, { status: 400 })
+
+    const { url } = getSupabaseConfig()
+    const token = request.headers.get("authorization")!.slice(7)
+    const response = await fetch(`${url}/rest/v1/products`, {
+      method: "POST",
+      headers: { ...supabaseHeaders(token), Prefer: "return=representation" },
+      body: JSON.stringify({
+        seller_id: user.id, title, description, price, category, condition,
+        location: location || null, image_urls: imageUrls, status: "active",
+      }),
+    })
+    const data = await response.json()
+    if (!response.ok) return NextResponse.json({ error: data.message ?? "ثبت کالا انجام نشد." }, { status: response.status })
+    return NextResponse.json({ product: data[0] }, { status: 201 })
+  } catch (error) {
+    return NextResponse.json({ error: error instanceof Error ? error.message : "خطای سرور" }, { status: 503 })
+  }
+}
