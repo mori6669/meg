@@ -40,13 +40,19 @@ export function supabaseHeaders(token?: string) {
   }
 }
 
-/** Cookie-authenticated mutations must have a verifiable same-origin browser source. */
+/** Validate browser mutations against the public host when running behind Railway's reverse proxy. */
 export function hasValidMutationOrigin(request: NextRequest) {
   const origin = request.headers.get("origin")
   const referer = request.headers.get("referer")
+  const host = request.headers.get("host")
+  const forwardedProto = request.headers.get("x-forwarded-proto")?.split(",")[0].trim()
+  const protocol = forwardedProto || request.nextUrl.protocol.replace(/:$/, "")
+  if (!host) return false
+
+  const expectedOrigin = `${protocol}://${host}`
   try {
-    if (origin) return new URL(origin).origin === request.nextUrl.origin
-    if (referer) return new URL(referer).origin === request.nextUrl.origin
+    if (origin) return new URL(origin).origin === expectedOrigin
+    if (referer) return new URL(referer).origin === expectedOrigin
     return false
   } catch {
     return false
