@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import { Search, Plus, Wallet, User, Home, Grid3X3 } from "lucide-react"
+import { Search, Plus, Wallet, User, Home, Grid3X3, MessageCircle } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -42,7 +42,7 @@ export default function HomePage() {
       <header className="sticky top-0 z-50 border-b bg-background px-4 py-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2"><div className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-r from-yellow-400 to-orange-500"><span className="text-sm font-bold text-white">π</span></div><h1 className="text-xl font-bold">MEG Market</h1></div>
-          <div className="flex items-center gap-2"><LanguageSwitcher /><Link href="/wallet"><Button variant="outline" size="sm" className="flex items-center gap-1 bg-transparent"><Wallet className="h-4 w-4"/><span className="text-sm">Pi</span></Button></Link></div>
+          <div className="flex items-center gap-2"><LanguageSwitcher /><Link href="/messages"><Button variant="outline" size="sm" aria-label="Messages"><MessageCircle className="h-4 w-4"/></Button></Link><Link href="/wallet"><Button variant="outline" size="sm" className="flex items-center gap-1 bg-transparent"><Wallet className="h-4 w-4"/><span className="text-sm">Pi</span></Button></Link></div>
         </div>
       </header>
 
