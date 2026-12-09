@@ -16,7 +16,8 @@ export async function POST(request: NextRequest) {
     const data = await upstream.json()
     if (!upstream.ok || !data.access_token) {
       const response = NextResponse.json({ error: "نشست منقضی شده است. دوباره وارد شوید." }, { status: 401 })
-      response.cookies.set("meg-access-token", "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 })\n      response.cookies.set("meg-refresh-token", "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/auth", maxAge: 0 })
+      response.cookies.set("meg-access-token", "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 0 })
+      response.cookies.set("meg-refresh-token", "", { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/api/auth", maxAge: 0 })
       return response
     }
     const response = NextResponse.json({ success: true }, { headers: { "Cache-Control": "no-store" } })
