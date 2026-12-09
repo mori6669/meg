@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getAccessToken, getAuthenticatedUser, getSupabaseConfig, supabaseHeaders } from "@/lib/supabase-rest"
+import { getAccessToken, getAuthenticatedUser, getSupabaseConfig, hasValidMutationOrigin, supabaseHeaders } from "@/lib/supabase-rest"
 
 export const dynamic = "force-dynamic"
 type Context = { params: Promise<{ id: string }> }
