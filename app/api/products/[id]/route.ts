@@ -24,6 +24,7 @@ export async function GET(request: NextRequest, context: Context) {
 
 export async function PATCH(request: NextRequest, context: Context) {
   try {
+    if (!hasValidMutationOrigin(request)) return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 403 })
     const user = await getAuthenticatedUser(request)
     if (!user) return NextResponse.json({ error: "ابتدا وارد حساب شوید." }, { status: 401 })
     const { id } = await context.params
@@ -51,6 +52,7 @@ export async function PATCH(request: NextRequest, context: Context) {
 
 export async function DELETE(request: NextRequest, context: Context) {
   try {
+    if (!hasValidMutationOrigin(request)) return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 403 })
     const user = await getAuthenticatedUser(request)
     if (!user) return NextResponse.json({ error: "ابتدا وارد حساب شوید." }, { status: 401 })
     const { id } = await context.params
