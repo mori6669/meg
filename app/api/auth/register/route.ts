@@ -15,11 +15,8 @@ export async function POST(request: NextRequest) {
     }
 
     const { url, anonKey } = getSupabaseConfig()
-    // The browser Origin is safe to use here because hasValidMutationOrigin verified it
-    // against the incoming host. Supabase must also allow this exact callback URL.
-    const origin = request.headers.get("origin")!
-    const redirectTo = new URL("/auth/confirm", origin).toString()
-    const upstream = await fetch(`${url}/auth/v1/signup?redirect_to=${encodeURIComponent(redirectTo)}`, {
+    // Supabase sends a one-time numeric code. No redirect URL or confirmation link is used.
+    const upstream = await fetch(`${url}/auth/v1/signup`, {
       method: "POST",
       headers: { apikey: anonKey, "Content-Type": "application/json" },
       body: JSON.stringify({ email, password, data: { full_name: name } }),
