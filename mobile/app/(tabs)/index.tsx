@@ -1,21 +1,23 @@
 import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, FlatList, Image, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from "react-native";
-import { Link } from "expo-router";
+import { Link, useLocalSearchParams } from "expo-router";
 import { api, type Product } from "@/lib/api";
 
 const purple = "#64289b";
 const money = (value: number) => new Intl.NumberFormat("fa-IR", { maximumFractionDigits: 3 }).format(value);
 
 export default function HomeScreen() {
+  const params = useLocalSearchParams<{ category?: string }>();
+  const selectedCategory = typeof params.category === "string" ? params.category : undefined;
   const [products, setProducts] = useState<Product[]>([]);
   const [query, setQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const load = useCallback(async () => {
-    try { setError(""); const result = await api.products(); setProducts(result.products ?? []); }
+    try { setError(""); const result = await api.products(selectedCategory); setProducts(result.products ?? []); }
     catch (e) { setError(e instanceof Error ? e.message : "خطا در دریافت آگهی‌ها"); }
     finally { setLoading(false); }
-  }, []);
+  }, [selectedCategory]);
   useEffect(() => { void load(); }, [load]);
   const filtered = products.filter(p => (p.title + " " + p.description + " " + p.category).toLowerCase().includes(query.trim().toLowerCase()));
 
