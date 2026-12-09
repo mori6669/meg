@@ -1,7 +1,6 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { ArrowLeft, Loader2, Search } from "lucide-react"
 import { productRequest, type Product } from "@/lib/product-client"
@@ -11,9 +10,9 @@ import { LanguageSwitcher } from "@/components/language-switcher"
 const labels={fa:{title:"همه کالاها",search:"جست‌وجو در کالاها...",empty:"کالایی پیدا نشد.",error:"دریافت کالاها ناموفق بود."},en:{title:"All products",search:"Search listings...",empty:"No products found.",error:"Could not load products."},ar:{title:"جميع المنتجات",search:"ابحث في المنتجات...",empty:"لم يتم العثور على منتجات.",error:"تعذر تحميل المنتجات."},de:{title:"Alle Produkte",search:"Anzeigen durchsuchen...",empty:"Keine Produkte gefunden.",error:"Produkte konnten nicht geladen werden."}} as const
 
 export default function ProductsPage(){
- const {locale,dir}=useLanguage(); const t=labels[locale]; const searchParams=useSearchParams(); const category=searchParams.get("category")
+ const {locale,dir}=useLanguage(); const t=labels[locale]
  const [items,setItems]=useState<Product[]>([]); const [q,setQ]=useState(""); const [loading,setLoading]=useState(true); const [error,setError]=useState("")
- useEffect(()=>{productRequest(category ? "/api/products?category="+encodeURIComponent(category) : "/api/products").then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||t.error);setItems(d.products||[])}).catch(e=>setError(e instanceof Error?e.message:t.error)).finally(()=>setLoading(false))},[category])
+ useEffect(()=>{const category=new URLSearchParams(window.location.search).get("category");productRequest(category ? "/api/products?category="+encodeURIComponent(category) : "/api/products").then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||t.error);setItems(d.products||[])}).catch(e=>setError(e instanceof Error?e.message:t.error)).finally(()=>setLoading(false))},[])
  const filtered=items.filter(p=>(p.title+" "+p.description+" "+p.category).toLowerCase().includes(q.toLowerCase()))
  return <main dir={dir} className="min-h-screen bg-slate-50 px-4 py-6"><div className="mx-auto max-w-6xl">
  <header className="mb-6 flex items-center justify-between"><Link href="/" className="inline-flex items-center gap-2 text-sm text-slate-600"><ArrowLeft className="h-4 w-4"/>{locale==="fa"?"خانه":"Home"}</Link><LanguageSwitcher/></header>
