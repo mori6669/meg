@@ -1,0 +1,28 @@
+name: Dependency security audit
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "package.json"
+      - "mobile/package.json"
+      - ".github/workflows/dependency-audit.yml"
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Audit web dependencies
+        run: |
+          npm install --ignore-scripts --no-audit
+          npm audit --json > web-audit.json || true
+          node -e "const a=require('./web-audit.json'); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(JSON.stringify({package:name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range})})); console.log('WEB_TOTALS',JSON.stringify(a.metadata?.vulnerabilities))"
+      - name: Audit Android dependencies
+        working-directory: mobile
+        run: |
+          npm install --ignore-scripts --no-audit
+          npm audit --json > mobile-audit.json || true
+          node -e "const a=require('./mobile-audit.json'); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(JSON.stringify({package:name,severity:v.severity,range:v.range,fixAvailable:v.fixAvailable,via:v.via.map(x=>typeof x==='string'?x:{title:x.title,url:x.url,range:x.range})})); console.log('MOBILE_TOTALS',JSON.stringify(a.metadata?.vulnerabilities))"
