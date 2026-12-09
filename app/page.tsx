@@ -48,12 +48,12 @@ export default function HomePage() {
   ]
 
   const categories = [
-    { name: "Electronics", icon: "📱", count: 1250 },
-    { name: "Fashion", icon: "👕", count: 890 },
-    { name: "Home", icon: "🏠", count: 650 },
-    { name: "Sports", icon: "⚽", count: 420 },
-    { name: "Books", icon: "📚", count: 380 },
-    { name: "Toys", icon: "🧸", count: 290 },
+    { name: "electronics", label: t("electronics"), icon: "📱", count: 1250 },
+    { name: "fashion", label: t("fashion"), icon: "👕", count: 890 },
+    { name: "home", label: t("homeGoods"), icon: "🏠", count: 650 },
+    { name: "sports", label: t("sports"), icon: "⚽", count: 420 },
+    { name: "books", label: t("books"), icon: "📚", count: 380 },
+    { name: "toys", label: t("toys"), icon: "🧸", count: 290 },
   ]
 
   return (
@@ -94,7 +94,7 @@ export default function HomePage() {
               <Card className="hover:shadow-md transition-shadow">
                 <CardContent className="p-4 text-center">
                   <div className="text-2xl mb-2">{category.icon}</div>
-                  <h3 className="font-medium text-sm">{category.name}</h3>
+                  <h3 className="font-medium text-sm">{category.label}</h3>
                   <p className="text-xs text-muted-foreground">{category.count} items</p>
                 </CardContent>
               </Card>
