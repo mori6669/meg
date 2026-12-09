@@ -8,12 +8,12 @@ export async function GET(request: NextRequest) {
     const user = await getAuthenticatedUser(request)
     if (!user) return NextResponse.json({ error: "برای مشاهده پیام‌ها وارد حساب شوید." }, { status: 401 })
     const { url } = getSupabaseConfig()
-    const response = await fetch(`${url}/rest/v1/conversations?select=id,product_id,buyer_id,seller_id,created_at,updated_at,product:products(id,title,image_urls,price)&or=(buyer_id.eq.${user.id},seller_id.eq.${user.id})&order=updated_at.desc`, {
+    const response = await fetch(`${url}/rest/v1/conversations?select=id,product_id,buyer_id,seller_id,created_at,updated_at,product:products(id,title,image_urls,price)&or=(buyer_id.eq.${user.id},seller_id.eq.${user.id})&order=updated_at.desc&limit=100`, {
       headers: supabaseHeaders(getAccessToken(request)!), cache: "no-store",
     })
     const data = await response.json()
     if (!response.ok) return NextResponse.json({ error: data.message ?? "دریافت گفتگوها ناموفق بود." }, { status: response.status })
-    return NextResponse.json({ conversations: data })
+    return NextResponse.json({ conversations: data }, { headers: { "Cache-Control": "private, no-store" } })
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "خطای سرور" }, { status: 503 })
   }
