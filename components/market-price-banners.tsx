@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useState } from "react"
 import { Activity, Clock3, RefreshCw, TrendingDown, TrendingUp, Globe2 } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 
@@ -25,7 +25,7 @@ const countries = [
 ] as const
 
 const countryByTimeZone: Record<string, string> = {
-  "Europe/Berlin": "DE", "Europe/Paris": "DE", "Europe/Rome": "DE",
+  "Europe/Berlin": "DE",
   "Europe/Tehran": "IR", "America/New_York": "US", "America/Los_Angeles": "US",
   "Europe/London": "GB", "Asia/Shanghai": "CN", "Asia/Dubai": "AE",
 }
