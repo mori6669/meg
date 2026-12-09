@@ -8,12 +8,12 @@ import { useLanguage } from "@/components/language-provider"
 import { LanguageSwitcher } from "@/components/language-switcher"
 
 const categoryDefinitions = [
-  { id: "electronics", icon: "📱", labels: { fa: "الکترونیک", en: "Electronics", ar: "إلكترونيات", de: "Elektronik" } },
-  { id: "fashion", icon: "👕", labels: { fa: "مد و پوشاک", en: "Fashion", ar: "الأزياء", de: "Mode" } },
-  { id: "home", icon: "🏠", labels: { fa: "خانه و آشپزخانه", en: "Home & Kitchen", ar: "المنزل والمطبخ", de: "Haus & Küche" } },
-  { id: "sports", icon: "⚽", labels: { fa: "ورزش", en: "Sports", ar: "الرياضة", de: "Sport" } },
-  { id: "books", icon: "📚", labels: { fa: "کتاب", en: "Books", ar: "الكتب", de: "Bücher" } },
-  { id: "toys", icon: "🧸", labels: { fa: "اسباب‌بازی", en: "Toys", ar: "الألعاب", de: "Spielzeug" } },
+  { id: "electronics", icon: "📱", labels: { fa: "الکترونیک", en: "Electronics", ar: "إلكترونيات", de: "Elektronik", zh: "电子产品" } },
+  { id: "fashion", icon: "👕", labels: { fa: "مد و پوشاک", en: "Fashion", ar: "الأزياء", de: "Mode", zh: "服装" } },
+  { id: "home", icon: "🏠", labels: { fa: "خانه و آشپزخانه", en: "Home & Kitchen", ar: "المنزل والمطبخ", de: "Haus & Küche", zh: "家居与厨房" } },
+  { id: "sports", icon: "⚽", labels: { fa: "ورزش", en: "Sports", ar: "الرياضة", de: "Sport", zh: "运动" } },
+  { id: "books", icon: "📚", labels: { fa: "کتاب", en: "Books", ar: "الكتب", de: "Bücher", zh: "图书" } },
+  { id: "toys", icon: "🧸", labels: { fa: "اسباب‌بازی", en: "Toys", ar: "الألعاب", de: "Spielzeug", zh: "玩具" } },
 ] as const
 
 const copy = {
@@ -21,6 +21,7 @@ const copy = {
   en: { title: "Browse categories", search: "Search categories...", count: "items", loading: "Loading categories...", error: "Could not load products.", all: "All products", back: "Home" },
   ar: { title: "تصفح الفئات", search: "ابحث عن فئة...", count: "منتجات", loading: "جارٍ تحميل الفئات...", error: "تعذر تحميل المنتجات.", all: "جميع المنتجات", back: "الرئيسية" },
   de: { title: "Kategorien", search: "Kategorien suchen...", count: "Artikel", loading: "Kategorien werden geladen...", error: "Produkte konnten nicht geladen werden.", all: "Alle Produkte", back: "Startseite" },
+  zh: { title:"浏览分类", search:"搜索分类...", count:"件商品", loading:"正在加载分类...", error:"无法加载商品。", all:"全部商品", back:"首页" },
 } as const
 
 export default function CategoriesPage() {
