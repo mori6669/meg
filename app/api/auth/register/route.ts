@@ -13,16 +13,21 @@ export async function POST(request: NextRequest) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 8 || password.length > 128 || name.length < 2 || name.length > 80) {
       return NextResponse.json({ error: "اطلاعات ثبت‌نام معتبر نیست." }, { status: 400 })
     }
+
     const { url, anonKey } = getSupabaseConfig()
+    // Supabase sends a one-time numeric code. No redirect URL or confirmation link is used.
     const upstream = await fetch(`${url}/auth/v1/signup`, {
-      method: "POST", headers: { apikey: anonKey, "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password, data: { full_name: name } }), cache: "no-store",
+      method: "POST",
+      headers: { apikey: anonKey, "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, data: { full_name: name } }),
+      cache: "no-store",
     })
     const data = await upstream.json()
     if (!upstream.ok) {
       const status = upstream.status === 429 ? 429 : 400
       return NextResponse.json({ error: status === 429 ? "تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کنید." : "ثبت‌نام انجام نشد. ایمیل ممکن است قبلاً ثبت شده باشد یا رمز عبور شرایط لازم را نداشته باشد." }, { status, headers: { "Cache-Control": "no-store" } })
     }
+
     const response = NextResponse.json({ requiresEmailConfirmation: !data.access_token }, { status: 201, headers: { "Cache-Control": "no-store" } })
     if (data.access_token) {
       const secure = process.env.NODE_ENV === "production"
