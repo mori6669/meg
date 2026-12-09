@@ -1,11 +1,11 @@
 import type { NextRequest } from "next/server"
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
+const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 
 export function getSupabaseConfig() {
   if (!supabaseUrl || !supabaseAnonKey) {
-    throw new Error("Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY.")
+    throw new Error("Supabase is not configured. Set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.")
   }
   return { url: supabaseUrl.replace(/\/$/, ""), anonKey: supabaseAnonKey }
 }
@@ -30,6 +30,7 @@ export async function getAuthenticatedUser(request: NextRequest) {
   return await response.json() as { id: string; email?: string }
 }
 
+/** Supabase REST requests use only the publishable/legacy anon key and the user's JWT. */
 export function supabaseHeaders(token?: string) {
   const { anonKey } = getSupabaseConfig()
   return {
@@ -39,12 +40,14 @@ export function supabaseHeaders(token?: string) {
   }
 }
 
-/** Cookie-authenticated mutations must originate from this application. */
+/** Cookie-authenticated mutations must have a verifiable same-origin browser source. */
 export function hasValidMutationOrigin(request: NextRequest) {
   const origin = request.headers.get("origin")
-  if (!origin) return true
+  const referer = request.headers.get("referer")
   try {
-    return new URL(origin).host === request.nextUrl.host
+    if (origin) return new URL(origin).origin === request.nextUrl.origin
+    if (referer) return new URL(referer).origin === request.nextUrl.origin
+    return false
   } catch {
     return false
   }
