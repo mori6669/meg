@@ -19,12 +19,12 @@ export default function ProfilePage() {
   }
 
   const menuItems = [
-    { icon: Package, label: "My Listings", count: 12, href: "/my-listings" },
-    { icon: Heart, label: "Favorites", count: 8, href: "/favorites" },
-    { icon: MessageCircle, label: "Messages", count: 3, href: "/messages" },
-    { icon: Star, label: "Reviews", count: 47, href: "/reviews" },
-    { icon: Shield, label: "Safety Center", href: "/safety" },
-    { icon: Settings, label: "Settings", href: "/settings" },
+    { icon: Package, label: "myListings", count: 12, href: "/my-listings" },
+    { icon: Heart, label: "favorites", count: 8, href: "/favorites" },
+    { icon: MessageCircle, label: "messages", count: 3, href: "/messages" },
+    { icon: Star, label: "reviews", count: 47, href: "/reviews" },
+    { icon: Shield, label: "safety", href: "/safety" },
+    { icon: Settings, label: "settings", href: "/settings" },
   ]
 
   return (
@@ -103,7 +103,7 @@ export default function ProfilePage() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                       <item.icon className="w-5 h-5 text-muted-foreground" />
-                      <span className="font-medium">{item.label}</span>
+                      <span className="font-medium">{t(item.label)}</span>
                       {item.count && (
                         <Badge variant="secondary" className="text-xs">
                           {item.count}
