@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getAuthenticatedUser, getSupabaseConfig, supabaseHeaders } from "@/lib/supabase-rest"
+import { getAccessToken, getAuthenticatedUser, getSupabaseConfig, supabaseHeaders } from "@/lib/supabase-rest"
 
 export const dynamic = "force-dynamic"
 
@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     if (mine) {
       const user = await getAuthenticatedUser(request)
       if (!user) return NextResponse.json({ error: "برای مشاهده آگهی‌های خود وارد حساب شوید." }, { status: 401 })
-      token = request.headers.get("authorization")?.slice(7)
+      token = getAccessToken(request) ?? undefined
       query = "select=id,title,description,price,category,condition,location,image_urls,status,created_at,seller_id&seller_id=eq." + user.id + "&order=created_at.desc"
     }
     const response = await fetch(`${url}/rest/v1/products?${query}`, {
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
     if (!category || !condition) return NextResponse.json({ error: "دسته‌بندی و وضعیت کالا الزامی است." }, { status: 400 })
 
     const { url } = getSupabaseConfig()
-    const token = request.headers.get("authorization")!.slice(7)
+    const token = getAccessToken(request)!
     const response = await fetch(`${url}/rest/v1/products`, {
       method: "POST",
       headers: { ...supabaseHeaders(token), Prefer: "return=representation" },
