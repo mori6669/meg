@@ -10,7 +10,10 @@ export function getSupabaseConfig() {
   return { url: supabaseUrl.replace(/\/$/, ""), anonKey: supabaseAnonKey }
 }
 
+/** Prefer the HttpOnly session cookie. Bearer support remains for controlled server integrations. */
 export function getAccessToken(request: NextRequest) {
+  const cookieToken = request.cookies.get("meg-access-token")?.value
+  if (cookieToken) return cookieToken
   const authorization = request.headers.get("authorization") ?? ""
   return authorization.startsWith("Bearer ") ? authorization.slice(7) : null
 }
@@ -33,5 +36,31 @@ export function supabaseHeaders(token?: string) {
     apikey: anonKey,
     Authorization: `Bearer ${token ?? anonKey}`,
     "Content-Type": "application/json",
+  }
+}
+
+/** Cookie-authenticated mutations must originate from this application. */
+export function hasValidMutationOrigin(request: NextRequest) {
+  const origin = request.headers.get("origin")
+  if (!origin) return true
+  try {
+    return new URL(origin).host === request.nextUrl.host
+  } catch {
+    return false
+  }
+}
+
+export function isOwnedProductImageUrl(value: unknown, userId: string) {
+  if (typeof value !== "string" || value.length > 2048) return false
+  try {
+    const { url } = getSupabaseConfig()
+    const candidate = new URL(value)
+    const project = new URL(url)
+    return candidate.origin === project.origin
+      && candidate.pathname.startsWith(`/storage/v1/object/public/product-images/${userId}/`)
+      && !candidate.search
+      && !candidate.hash
+  } catch {
+    return false
   }
 }

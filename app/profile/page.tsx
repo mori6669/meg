@@ -1,6 +1,7 @@
 "use client"
 
 import { ArrowLeft, Settings, Star, Package, Heart, MessageCircle, Shield, ChevronRight } from "lucide-react"
+import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -11,6 +12,12 @@ import { LanguageSwitcher } from "@/components/language-switcher"
 
 export default function ProfilePage() {
   const { t } = useLanguage()
+  const router = useRouter()
+  async function signOut() {
+    await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" })
+    router.replace("/login")
+    router.refresh()
+  }
   const userStats = {
     rating: 4.9,
     totalSales: 47,
@@ -122,8 +129,8 @@ export default function ProfilePage() {
 
       {/* Logout Button */}
       <div className="px-4 mb-20">
-        <Button variant="outline" className="w-full text-red-600 border-red-200 hover:bg-red-50 bg-transparent">
-          Sign Out
+        <Button onClick={() => void signOut()} variant="outline" className="w-full text-red-600 border-red-200 hover:bg-red-50 bg-transparent">
+          خروج از حساب
         </Button>
       </div>
 

@@ -24,17 +24,13 @@ export function AuthPage({mode}:{mode:"login"|"register"}) {
   const password=String(data.get("password")||"")
   const name=String(data.get("name")||"").trim()
   if(mode==="register"&&password!==String(data.get("confirm")||"")){setError(t.mismatch);setBusy(false);return}
-  const base=process.env.NEXT_PUBLIC_SUPABASE_URL
-  const key=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  if(!base||!key){setError(t.config);setBusy(false);return}
   try{
-   const endpoint=mode==="login"?"/auth/v1/token?grant_type=password":"/auth/v1/signup"
-   const response=await fetch(base.replace(/\/$/,"")+endpoint,{method:"POST",headers:{"Content-Type":"application/json",apikey:key},body:JSON.stringify(mode==="login"?{email,password}:{email,password,data:{full_name:name}})})
+   const response=await fetch(mode==="login"?"/api/auth/login":"/api/auth/register",{method:"POST",headers:{"Content-Type":"application/json"},credentials:"same-origin",cache:"no-store",body:JSON.stringify(mode==="login"?{email,password}:{email,password,name})})
    const result=await response.json()
-   if(!response.ok)throw new Error(result.msg||result.message||result.error_description||t.generic)
-   if(result.access_token)window.localStorage.setItem("meg-access-token",result.access_token)
-   if(result.access_token){router.push("/profile");return}
+   if(!response.ok)throw new Error(result.error||t.generic)
+   if(mode==="login"||!result.requiresEmailConfirmation){router.push("/profile");return}
    setError(locale==="fa"?"ثبت‌نام انجام شد. برای فعال‌سازی حساب، ایمیل خود را بررسی کنید.":locale==="de"?"Registrierung erfolgreich. Bitte bestätigen Sie Ihre E-Mail.":"Registration received. Check your email to confirm your account.")
+
   }catch(e){setError(e instanceof Error?e.message:t.generic)}finally{setBusy(false)}
  }
  return <main dir={dir} className="min-h-screen bg-slate-50 px-4 py-6"><div className="mx-auto max-w-md">
