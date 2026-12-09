@@ -8,11 +8,11 @@ import { useLanguage } from "@/components/language-provider"
 import { LanguageSwitcher } from "@/components/language-switcher"
 
 const copy = {
- fa:{login:"ورود به حساب",register:"ایجاد حساب",name:"نام کامل",email:"ایمیل",password:"رمز عبور",confirm:"تکرار رمز عبور",submitLogin:"ورود",submitRegister:"ثبت‌نام",switchLogin:"قبلاً حساب دارید؟ ورود",switchRegister:"حساب ندارید؟ ثبت‌نام",mismatch:"رمزهای عبور یکسان نیستند.",config:"تنظیمات اتصال Supabase در فایل محیطی کامل نشده است.",generic:"عملیات انجام نشد."},
- en:{login:"Sign in",register:"Create account",name:"Full name",email:"Email",password:"Password",confirm:"Confirm password",submitLogin:"Sign in",submitRegister:"Create account",switchLogin:"Already registered? Sign in",switchRegister:"No account? Sign up",mismatch:"Passwords do not match.",config:"Supabase environment settings are missing.",generic:"Something went wrong."},
- ar:{login:"تسجيل الدخول",register:"إنشاء حساب",name:"الاسم الكامل",email:"البريد الإلكتروني",password:"كلمة المرور",confirm:"تأكيد كلمة المرور",submitLogin:"دخول",submitRegister:"إنشاء الحساب",switchLogin:"لديك حساب؟ دخول",switchRegister:"ليس لديك حساب؟ سجل",mismatch:"كلمتا المرور غير متطابقتين.",config:"إعدادات Supabase غير مكتملة.",generic:"حدث خطأ."},
- de:{login:"Anmelden",register:"Konto erstellen",name:"Vollständiger Name",email:"E-Mail",password:"Passwort",confirm:"Passwort bestätigen",submitLogin:"Anmelden",submitRegister:"Konto erstellen",switchLogin:"Bereits registriert? Anmelden",switchRegister:"Noch kein Konto? Registrieren",mismatch:"Passwörter stimmen nicht überein.",config:"Supabase-Einstellungen fehlen.",generic:"Ein Fehler ist aufgetreten."},
- zh:{login:"登录",register:"创建账户",name:"姓名",email:"电子邮件",password:"密码",confirm:"确认密码",submitLogin:"登录",submitRegister:"创建账户",switchLogin:"已有账户？登录",switchRegister:"还没有账户？注册",mismatch:"两次输入的密码不一致。",config:"Supabase 环境配置尚未完成。",generic:"操作失败。"},
+ fa:{login:"ورود به حساب",register:"ایجاد حساب",name:"نام کامل",email:"ایمیل",password:"رمز عبور",confirm:"تکرار رمز عبور",submitLogin:"ورود",submitRegister:"ثبت‌نام",switchLogin:"قبلاً حساب دارید؟ ورود",switchRegister:"حساب ندارید؟ ثبت‌نام",mismatch:"رمزهای عبور یکسان نیستند.",config:"تنظیمات اتصال Supabase در فایل محیطی کامل نشده است.",generic:"عملیات انجام نشد.",registered:"ثبت‌نام انجام شد. برای فعال‌سازی حساب، ایمیل خود را بررسی کنید."},
+ en:{login:"Sign in",register:"Create account",name:"Full name",email:"Email",password:"Password",confirm:"Confirm password",submitLogin:"Sign in",submitRegister:"Create account",switchLogin:"Already registered? Sign in",switchRegister:"No account? Sign up",mismatch:"Passwords do not match.",config:"Supabase environment settings are missing.",generic:"Something went wrong.",registered:"Registration successful. Check your email to verify your account."},
+ ar:{login:"تسجيل الدخول",register:"إنشاء حساب",name:"الاسم الكامل",email:"البريد الإلكتروني",password:"كلمة المرور",confirm:"تأكيد كلمة المرور",submitLogin:"دخول",submitRegister:"إنشاء الحساب",switchLogin:"لديك حساب؟ دخول",switchRegister:"ليس لديك حساب؟ سجل",mismatch:"كلمتا المرور غير متطابقتين.",config:"إعدادات Supabase غير مكتملة.",generic:"حدث خطأ.",registered:"تم التسجيل بنجاح. تحقق من بريدك الإلكتروني لتفعيل الحساب."},
+ de:{login:"Anmelden",register:"Konto erstellen",name:"Vollständiger Name",email:"E-Mail",password:"Passwort",confirm:"Passwort bestätigen",submitLogin:"Anmelden",submitRegister:"Konto erstellen",switchLogin:"Bereits registriert? Anmelden",switchRegister:"Noch kein Konto? Registrieren",mismatch:"Passwörter stimmen nicht überein.",config:"Supabase-Einstellungen fehlen.",generic:"Ein Fehler ist aufgetreten.",registered:"Registrierung erfolgreich. Bitte bestätigen Sie Ihre E-Mail."},
+ zh:{login:"登录",register:"创建账户",name:"姓名",email:"电子邮件",password:"密码",confirm:"确认密码",submitLogin:"登录",submitRegister:"创建账户",switchLogin:"已有账户？登录",switchRegister:"还没有账户？注册",mismatch:"两次输入的密码不一致。",config:"Supabase 环境配置尚未完成。",generic:"操作失败。",registered:"注册成功。请检查电子邮件以验证账户。" },
 } as const
 
 export function AuthPage({mode}:{mode:"login"|"register"}) {
@@ -30,7 +30,7 @@ export function AuthPage({mode}:{mode:"login"|"register"}) {
    const result=await response.json()
    if(!response.ok)throw new Error(result.error||t.generic)
    if(mode==="login"||!result.requiresEmailConfirmation){router.push("/profile");return}
-   setError(locale==="fa"?"ثبت‌نام انجام شد. برای فعال‌سازی حساب، ایمیل خود را بررسی کنید.":locale==="de"?"Registrierung erfolgreich. Bitte bestätigen Sie Ihre E-Mail.":"Registration received. Check your email to confirm your account.")
+   setError(t.registered)
 
   }catch(e){setError(e instanceof Error?e.message:t.generic)}finally{setBusy(false)}
  }

@@ -9,6 +9,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { useLanguage } from "@/components/language-provider"
 import { LanguageSwitcher } from "@/components/language-switcher"
+import { productRequest } from "@/lib/product-client"
 
 type Profile = {
   id: string
@@ -39,7 +40,7 @@ export default function ProfilePage() {
     setLoading(true)
     setError("")
     try {
-      const response = await fetch("/api/profile", { credentials: "same-origin", cache: "no-store" })
+      const response = await productRequest("/api/profile")
       const data = await response.json()
       if (response.status === 401) {
         router.replace("/login")
