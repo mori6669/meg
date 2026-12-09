@@ -129,8 +129,8 @@ export default function ProfilePage() {
 
       {/* Logout Button */}
       <div className="px-4 mb-20">
-        <Button variant="outline" className="w-full text-red-600 border-red-200 hover:bg-red-50 bg-transparent">
-          Sign Out
+        <Button onClick={() => void signOut()} variant="outline" className="w-full text-red-600 border-red-200 hover:bg-red-50 bg-transparent">
+          خروج از حساب
         </Button>
       </div>
 
