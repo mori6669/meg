@@ -93,3 +93,12 @@
 .meg-category-featured { border-color:#7135a9;background:linear-gradient(145deg,#8c48c4,#5b238f);color:#fff;box-shadow:0 8px 20px #61269b30; }
 .meg-product-card { box-shadow:0 5px 18px #52217b0b; }
 @media (min-width:768px) { .meg-hero-coin { width:190px;height:190px;font-size:132px; } }
+
+
+.meg-price-banner { isolation:isolate; }
+.meg-price-market { background:linear-gradient(115deg,#4c197e 0%,#7135a9 55%,#32105e 100%); }
+.meg-price-gcv { background:linear-gradient(115deg,#f8e6a8 0%,#f2c65e 48%,#e6ad3b 100%); }
+.meg-price-shimmer { position:absolute; inset:-45% -60%; pointer-events:none; opacity:.2; background:linear-gradient(110deg,transparent 42%,#fff 49%,transparent 56%); transform:translateX(-65%); animation:meg-price-shimmer 7s ease-in-out infinite; }
+.meg-price-market:after,.meg-price-gcv:after { content:""; position:absolute; width:150px; height:150px; right:-48px; bottom:-90px; border:1px solid currentColor; border-radius:50%; opacity:.12; box-shadow:0 0 0 18px currentColor,0 0 0 36px currentColor; pointer-events:none; }
+@keyframes meg-price-shimmer { 0%,18% { transform:translateX(-65%); } 75%,100% { transform:translateX(65%); } }
+@media (prefers-reduced-motion:reduce) { .meg-price-shimmer { animation:none; } }
