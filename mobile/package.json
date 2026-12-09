@@ -28,5 +28,12 @@
   "devDependencies": {
     "@types/react": "~19.1.10",
     "typescript": "~5.9.2"
+  },
+  "overrides": {
+    "decode-uri-component": "^0.5.1",
+    "query-string": "^9.5.1",
+    "image-size": "^2.3.0",
+    "postcss": "^8.5.34",
+    "tar": "^8.1.5"
   }
 }
