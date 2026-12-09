@@ -1,223 +1,88 @@
 "use client"
 
-import { ArrowLeft, Camera, X } from "lucide-react"
+import { useState, type FormEvent } from "react"
 import Link from "next/link"
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { Textarea } from "@/components/ui/textarea"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useRouter } from "next/navigation"
+import { ArrowLeft, ImagePlus, Loader2, X } from "lucide-react"
+import { productRequest } from "@/lib/product-client"
 import { useLanguage } from "@/components/language-provider"
 import { LanguageSwitcher } from "@/components/language-switcher"
 
+const copy = {
+  fa: { title:"ثبت کالای جدید", intro:"اطلاعات کالا را وارد کنید تا آگهی شما ثبت شود.", name:"عنوان کالا", desc:"توضیحات", price:"قیمت (π)", category:"دسته‌بندی", condition:"وضعیت کالا", location:"موقعیت (اختیاری)", images:"تصاویر کالا", submit:"ثبت آگهی", saving:"در حال ثبت...", choose:"انتخاب کنید", categories:["الکترونیک","مد و پوشاک","خانه و آشپزخانه","ورزش","کتاب","اسباب‌بازی","خودرو","سایر"], conditions:["نو","در حد نو","خوب","قابل قبول","نیازمند تعمیر"], login:"برای ثبت کالا ابتدا وارد حساب شوید.", max:"حداکثر ۵ تصویر، هرکدام تا ۵ مگابایت." },
+  en: { title:"List a new item", intro:"Add item details to publish your listing.", name:"Product title", desc:"Description", price:"Price (π)", category:"Category", condition:"Condition", location:"Location (optional)", images:"Product images", submit:"Publish listing", saving:"Publishing...", choose:"Choose an option", categories:["Electronics","Fashion","Home & Kitchen","Sports","Books","Toys","Automotive","Other"], conditions:["New","Like new","Good","Fair","Needs repair"], login:"Please sign in before listing an item.", max:"Up to 5 images, 5 MB each." },
+  ar: { title:"إضافة منتج جديد", intro:"أدخل تفاصيل المنتج لنشر إعلانك.", name:"عنوان المنتج", desc:"الوصف", price:"السعر (π)", category:"الفئة", condition:"الحالة", location:"الموقع (اختياري)", images:"صور المنتج", submit:"نشر الإعلان", saving:"جارٍ النشر...", choose:"اختر", categories:["إلكترونيات","أزياء","المنزل والمطبخ","رياضة","كتب","ألعاب","سيارات","أخرى"], conditions:["جديد","شبه جديد","جيد","مقبول","بحاجة إلى إصلاح"], login:"يرجى تسجيل الدخول أولاً.", max:"حتى ٥ صور، ٥ ميغابايت لكل صورة." },
+  de: { title:"Neuen Artikel einstellen", intro:"Geben Sie die Artikeldaten ein, um Ihre Anzeige zu veröffentlichen.", name:"Produkttitel", desc:"Beschreibung", price:"Preis (π)", category:"Kategorie", condition:"Zustand", location:"Standort (optional)", images:"Produktbilder", submit:"Anzeige veröffentlichen", saving:"Wird veröffentlicht...", choose:"Bitte wählen", categories:["Elektronik","Mode","Wohnen & Küche","Sport","Bücher","Spielzeug","Auto","Sonstiges"], conditions:["Neu","Wie neu","Gut","Akzeptabel","Reparaturbedürftig"], login:"Bitte melden Sie sich zuerst an.", max:"Bis zu 5 Bilder, jeweils maximal 5 MB." }
+} as const
+
 export default function SellPage() {
-  const { t } = useLanguage()
-  const [images, setImages] = useState<string[]>([])
-  const [title, setTitle] = useState("")
-  const [price, setPrice] = useState("")
-  const [category, setCategory] = useState("")
-  const [condition, setCondition] = useState("")
-  const [description, setDescription] = useState("")
+  const { locale, dir } = useLanguage()
+  const t = copy[locale]
+  const router = useRouter()
+  const [files, setFiles] = useState<File[]>([])
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState("")
 
-  const categories = [
-    "Electronics",
-    "Fashion",
-    "Home & Garden",
-    "Sports & Outdoors",
-    "Books & Media",
-    "Toys & Games",
-    "Automotive",
-    "Health & Beauty",
-  ]
-
-  const conditions = ["New", "Like New", "Good", "Fair", "Poor"]
-
-  const addImage = () => {
-    if (images.length < 5) {
-      setImages([...images, `/placeholder.svg?height=200&width=200&text=Image${images.length + 1}`])
-    }
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setBusy(true); setError("")
+    const form = new FormData(event.currentTarget)
+    try {
+      if (!window.localStorage.getItem("meg-access-token")) throw new Error(t.login)
+      const imageUrls: string[] = []
+      for (const file of files) {
+        const upload = new FormData()
+        upload.append("file", file)
+        const response = await productRequest("/api/uploads", { method:"POST", body:upload })
+        const result = await response.json()
+        if (!response.ok) throw new Error(result.error || t.login)
+        imageUrls.push(result.url)
+      }
+      const payload = {
+        title:String(form.get("title") || ""),
+        description:String(form.get("description") || ""),
+        price:Number(form.get("price")),
+        category:String(form.get("category") || ""),
+        condition:String(form.get("condition") || ""),
+        location:String(form.get("location") || ""),
+        image_urls:imageUrls,
+      }
+      const response = await productRequest("/api/products", { method:"POST", body:JSON.stringify(payload) })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error || t.login)
+      router.push("/my-listings")
+    } catch (e) {
+      setError(e instanceof Error ? e.message : t.login)
+    } finally { setBusy(false) }
   }
 
-  const removeImage = (index: number) => {
-    setImages(images.filter((_, i) => i !== index))
-  }
-
-  const handleSubmit = () => {
-    // Handle form submission
-    console.log({ title, price, category, condition, description, images })
-  }
-
-  return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-background border-b px-4 py-3">
-        <div className="flex items-center justify-between">
-          <Link href="/">
-            <Button variant="ghost" size="icon">
-              <ArrowLeft className="w-5 h-5" />
-            </Button>
-          </Link>
-          <div className="flex items-center gap-2"><h1 className="text-lg font-semibold">{t("sellItem")}</h1><LanguageSwitcher /></div>
-          <div className="w-10"></div>
-        </div>
+  return <main dir={dir} className="min-h-screen bg-slate-50 px-4 py-6 text-slate-900">
+    <div className="mx-auto max-w-3xl">
+      <header className="mb-6 flex items-center justify-between">
+        <Link href="/" className="inline-flex items-center gap-2 text-sm text-slate-600"><ArrowLeft className="h-4 w-4"/>{locale === "fa" ? "بازگشت" : "Back"}</Link>
+        <LanguageSwitcher/>
       </header>
-
-      <div className="p-4 space-y-6 pb-24">
-        {/* Photos Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">{t("photos")}</CardTitle>
-            <p className="text-sm text-muted-foreground">{t("addPhotos")}</p>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-3 gap-3">
-              {images.map((image, index) => (
-                <div key={index} className="relative aspect-square">
-                  <img
-                    src={image || "/placeholder.svg"}
-                    alt={`Product ${index + 1}`}
-                    className="w-full h-full object-cover rounded-lg border"
-                  />
-                  <Button
-                    variant="destructive"
-                    size="icon"
-                    className="absolute -top-2 -right-2 w-6 h-6 rounded-full"
-                    onClick={() => removeImage(index)}
-                  >
-                    <X className="w-3 h-3" />
-                  </Button>
-                </div>
-              ))}
-              {images.length < 5 && (
-                <Button
-                  variant="outline"
-                  className="aspect-square flex flex-col items-center justify-center border-dashed bg-transparent"
-                  onClick={addImage}
-                >
-                  <Camera className="w-6 h-6 mb-1" />
-                  <span className="text-xs">Add Photo</span>
-                </Button>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Item Details */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">{t("itemDetails")}</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <Label htmlFor="title">{t("title")} *</Label>
-              <Input
-                id="title"
-                placeholder={t("titlePlaceholder")}
-                value={title}
-                onChange={(e) => setTitle(e.target.value)}
-                className="mt-1"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <Label htmlFor="category">{t("category")} *</Label>
-                <Select value={category} onValueChange={setCategory}>
-                  <SelectTrigger className="mt-1">
-                    <SelectValue placeholder={t("selectCategory")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((cat) => (
-                      <SelectItem key={cat} value={cat.toLowerCase()}>
-                        {cat}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <Label htmlFor="condition">{t("condition")} *</Label>
-                <Select value={condition} onValueChange={setCondition}>
-                  <SelectTrigger className="mt-1">
-                    <SelectValue placeholder={t("selectCondition")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {conditions.map((cond) => (
-                      <SelectItem key={cond} value={cond.toLowerCase()}>
-                        {cond}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div>
-              <Label htmlFor="description">{t("description")} *</Label>
-              <Textarea
-                id="description"
-                placeholder={t("descriptionPlaceholder")}
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                className="mt-1 min-h-[100px]"
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Pricing */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-lg">{t("pricing")}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div>
-              <Label htmlFor="price">{t("pricePi")} *</Label>
-              <div className="relative mt-1">
-                <Input
-                  id="price"
-                  type="number"
-                  placeholder="0"
-                  value={price}
-                  onChange={(e) => setPrice(e.target.value)}
-                  className="pr-8"
-                />
-                <span className="absolute right-3 top-1/2 transform -translate-y-1/2 text-muted-foreground">π</span>
-              </div>
-              {price && (
-                <p className="text-sm text-muted-foreground mt-1">≈ ${(Number.parseFloat(price) * 2).toFixed(2)} USD</p>
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Selling Tips */}
-        <Card className="bg-blue-50 border-blue-200">
-          <CardContent className="p-4">
-            <h3 className="font-medium text-blue-900 mb-2">💡 {t("sellingTips")}</h3>
-            <ul className="text-sm text-blue-700 space-y-1">
-              <li>• {t("tip1")}</li>
-              <li>• {t("tip2")}</li>
-              <li>• {t("tip3")}</li>
-              <li>• {t("tip4")}</li>
-            </ul>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Bottom Action Bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-background border-t p-4">
-        <Button
-          className="w-full bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-500 hover:to-orange-600"
-          onClick={handleSubmit}
-          disabled={!title || !price || !category || !condition || !description}
-        >
-          {t("listItem")}
-        </Button>
-      </div>
+      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+        <h1 className="text-2xl font-bold">{t.title}</h1>
+        <p className="mt-2 text-sm text-slate-500">{t.intro}</p>
+        <form onSubmit={submit} className="mt-7 space-y-5">
+          <div><label className="mb-2 block text-sm font-medium">{t.name}</label><input name="title" required minLength={3} maxLength={120} className="h-12 w-full rounded-xl border border-slate-200 px-4 outline-none focus:border-indigo-500"/></div>
+          <div><label className="mb-2 block text-sm font-medium">{t.desc}</label><textarea name="description" required minLength={10} maxLength={5000} rows={5} className="w-full rounded-xl border border-slate-200 p-4 outline-none focus:border-indigo-500"/></div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div><label className="mb-2 block text-sm font-medium">{t.price}</label><input name="price" type="number" min="0.000001" step="any" required className="h-12 w-full rounded-xl border border-slate-200 px-4 outline-none focus:border-indigo-500"/></div>
+            <div><label className="mb-2 block text-sm font-medium">{t.location}</label><input name="location" maxLength={160} className="h-12 w-full rounded-xl border border-slate-200 px-4 outline-none focus:border-indigo-500"/></div>
+            <div><label className="mb-2 block text-sm font-medium">{t.category}</label><select name="category" required defaultValue="" className="h-12 w-full rounded-xl border border-slate-200 bg-white px-3"><option value="" disabled>{t.choose}</option>{t.categories.map((v,i)=><option key={i} value={["electronics","fashion","home","sports","books","toys","automotive","other"][i]}>{v}</option>)}</select></div>
+            <div><label className="mb-2 block text-sm font-medium">{t.condition}</label><select name="condition" required defaultValue="" className="h-12 w-full rounded-xl border border-slate-200 bg-white px-3"><option value="" disabled>{t.choose}</option>{t.conditions.map((v,i)=><option key={i} value={["new","like-new","good","fair","needs-repair"][i]}>{v}</option>)}</select></div>
+          </div>
+          <div>
+            <label className="mb-2 block text-sm font-medium">{t.images}</label>
+            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-600 hover:bg-slate-50"><ImagePlus className="h-5 w-5"/>{t.max}<input type="file" accept="image/jpeg,image/png,image/webp" multiple className="hidden" onChange={e=>{const selected=Array.from(e.target.files ?? []).slice(0,5);if(selected.some(f=>f.size>5*1024*1024)){setError(t.max);return}setFiles(selected)}}/></label>
+            {files.length>0 && <div className="mt-3 flex flex-wrap gap-2">{files.map((file,i)=><span key={file.name+i} className="inline-flex items-center gap-2 rounded-lg bg-slate-100 px-3 py-2 text-xs">{file.name}<button type="button" onClick={()=>setFiles(current=>current.filter((_,n)=>n!==i))} aria-label="Remove"><X className="h-3 w-3"/></button></span>)}</div>}
+          </div>
+          {error && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-700">{error}</p>}
+          <button disabled={busy} className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 font-semibold text-white hover:bg-indigo-700 disabled:opacity-60">{busy && <Loader2 className="h-4 w-4 animate-spin"/>}{busy?t.saving:t.submit}</button>
+        </form>
+      </section>
     </div>
-  )
+  </main>
 }
