@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     const response = await fetch(`${url}/rest/v1/orders?select=id,product_id,buyer_id,seller_id,amount,currency_code,status,created_at&or=(buyer_id.eq.${user.id},seller_id.eq.${user.id})&order=created_at.desc&limit=100`, { headers: supabaseHeaders(token), cache: "no-store" })
     const data = await response.json()
     if (!response.ok) return NextResponse.json({ error: data.message ?? "دریافت سفارش‌ها ناموفق بود." }, { status: response.status })
-    return NextResponse.json({ orders: data })
+    return NextResponse.json({ orders: data }, { headers: { "Cache-Control": "private, no-store" } })
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "خطای سرور" }, { status: 503 })
   }

@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
     ])
     const [wallets, transactions] = await Promise.all([walletResponse.json(), transactionsResponse.json()])
     if (!walletResponse.ok || !transactionsResponse.ok) return NextResponse.json({ error: "دریافت اطلاعات کیف پول ناموفق بود." }, { status: 502 })
-    return NextResponse.json({ wallet: wallets[0] ?? null, transactions })
+    return NextResponse.json({ wallet: wallets[0] ?? null, transactions }, { headers: { "Cache-Control": "private, no-store" } })
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "خطای سرور" }, { status: 503 })
   }

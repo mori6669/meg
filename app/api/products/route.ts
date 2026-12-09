@@ -8,14 +8,14 @@ export async function GET(request: NextRequest) {
     const { url } = getSupabaseConfig()
     const mine = request.nextUrl.searchParams.get("mine") === "true"
     let token: string | undefined
-    let query = "select=id,title,description,price,category,condition,location,image_urls,status,created_at,seller_id&status=eq.active&order=created_at.desc"
+    let query = "select=id,title,description,price,category,condition,location,image_urls,status,created_at,seller_id&status=eq.active&order=created_at.desc&limit=100"
     const category = request.nextUrl.searchParams.get("category")
     if (category && !mine) query += "&category=eq." + encodeURIComponent(category)
     if (mine) {
       const user = await getAuthenticatedUser(request)
       if (!user) return NextResponse.json({ error: "برای مشاهده آگهی‌های خود وارد حساب شوید." }, { status: 401 })
       token = getAccessToken(request) ?? undefined
-      query = "select=id,title,description,price,category,condition,location,image_urls,status,created_at,seller_id&seller_id=eq." + user.id + "&order=created_at.desc"
+      query = "select=id,title,description,price,category,condition,location,image_urls,status,created_at,seller_id&seller_id=eq." + user.id + "&order=created_at.desc&limit=100"
     }
     const response = await fetch(`${url}/rest/v1/products?${query}`, {
       headers: supabaseHeaders(token),
@@ -23,7 +23,7 @@ export async function GET(request: NextRequest) {
     })
     const data = await response.json()
     if (!response.ok) return NextResponse.json({ error: data.message ?? "خطا در دریافت کالاها" }, { status: response.status })
-    return NextResponse.json({ products: data })
+    return NextResponse.json({ products: data }, { headers: mine ? { "Cache-Control": "private, no-store" } : { "Cache-Control": "public, max-age=15, stale-while-revalidate=30" } })
   } catch (error) {
     return NextResponse.json({ error: error instanceof Error ? error.message : "خطای سرور" }, { status: 503 })
   }

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next'
 import { Geist, Geist_Mono } from 'next/font/google'
-import { Analytics } from '@vercel/analytics/next'
 import './globals.css'
 import { LanguageProvider } from '@/components/language-provider'
 
@@ -39,7 +38,6 @@ export default function RootLayout({
     <html lang="fa" dir="rtl">
       <body className="font-sans antialiased"><LanguageProvider>
         {children}
-        {process.env.NODE_ENV === 'production' && <Analytics />}
       </LanguageProvider></body>
     </html>
   )
