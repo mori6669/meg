@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getAuthenticatedUser, getSupabaseConfig, supabaseHeaders } from "@/lib/supabase-rest"
+import { getAccessToken, getAuthenticatedUser, getSupabaseConfig, supabaseHeaders } from "@/lib/supabase-rest"
 
 export const dynamic = "force-dynamic"
 
@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
     const user = await getAuthenticatedUser(request)
     if (!user) return NextResponse.json({ error: "برای مشاهده کیف پول وارد حساب شوید." }, { status: 401 })
     const { url } = getSupabaseConfig()
-    const token = request.headers.get("authorization")!.slice(7)
+    const token = getAccessToken(request)!
     const headers = supabaseHeaders(token)
     const [walletResponse, transactionsResponse] = await Promise.all([
       fetch(`${url}/rest/v1/wallet_accounts?select=user_id,balance,currency_code,updated_at&user_id=eq.${user.id}&limit=1`, { headers, cache: "no-store" }),
