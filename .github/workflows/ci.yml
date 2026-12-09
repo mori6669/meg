@@ -2,9 +2,9 @@ name: MEG Market CI
 
 on:
   pull_request:
-    branches: [main, feature/phase-3-products-listings, feature/phase-4-messaging, feature/phase-5-wallet-payments]
+    branches: [main, feature/phase-3-products-listings, feature/phase-4-messaging, feature/phase-5-wallet-payments, feature/phase-6-security-hardening]
   push:
-    branches: [main, feature/phase-6-security-hardening]
+    branches: [main, feature/phase-6-security-hardening, feature/phase-7-product-completion]
 
 permissions:
   contents: read
