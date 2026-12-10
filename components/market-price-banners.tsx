@@ -114,6 +114,7 @@ export function MarketPriceBanners() {
       if (countries.some(item => item.code === code)) {
         setCountry(code as (typeof countries)[number]["code"])
         window.localStorage.setItem("meg-market-country", code)
+        window.dispatchEvent(new Event("meg-country-changed"))
         return true
       }
       return false
@@ -171,6 +172,7 @@ export function MarketPriceBanners() {
     if (!countries.some(item => item.code === value)) return
     setCountry(value as (typeof countries)[number]["code"])
     window.localStorage.setItem("meg-market-country", value)
+    window.dispatchEvent(new Event("meg-country-changed"))
     void fetch("/api/preferences", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country_code: value }), credentials: "same-origin" }).catch(() => undefined)
   }
 
