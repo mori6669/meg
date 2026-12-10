@@ -1,15 +1,13 @@
 "use client"
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { useSearchParams } from "next/navigation"
 import { productRequest } from "@/lib/product-client"
 
 type Product = { id:string; title:string; price:number; currency_code:string; category:string; status:string; created_at:string; seller_id:string; location:string|null }
 const labels:Record<string,string>={draft:"پیش‌نویس",active:"فعال",hidden:"پنهان",rejected:"ردشده",archived:"بایگانی",sold:"فروخته‌شده",reserved:"رزروشده"}
 
 export default function AdminProductsPage(){
- const params=useSearchParams()
- const [status,setStatus]=useState(params.get("status")||"all")
+ const [status,setStatus]=useState("all")
  const [products,setProducts]=useState<Product[]>([])
  const [error,setError]=useState("")
  const [loading,setLoading]=useState(true)
