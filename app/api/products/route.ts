@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
     const { url } = getSupabaseConfig()
     const mine = request.nextUrl.searchParams.get("mine") === "true"
     let token: string | undefined
-    let query = "select=id,title,description,price,category,condition,location,image_urls,status,created_at,seller_id&status=eq.active&order=created_at.desc&limit=100"
+    let query = "select=id,title,description,price,currency_code,category,condition,location,image_urls,status,created_at,seller_id&status=eq.active&order=created_at.desc&limit=100"
     const category = request.nextUrl.searchParams.get("category")
     if (category && !mine) query += "&category=eq." + encodeURIComponent(category)
     if (mine) {
@@ -58,7 +58,7 @@ export async function POST(request: NextRequest) {
       method: "POST",
       headers: { ...supabaseHeaders(token), Prefer: "return=representation" },
       body: JSON.stringify({
-        seller_id: user.id, title, description, price, category, condition,
+        seller_id: user.id, title, description, price, currency_code: "IRR", category, condition,
         location: location || null, image_urls: imageUrls, status: "active",
       }),
     })
