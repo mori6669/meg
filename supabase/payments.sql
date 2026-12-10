@@ -1,5 +1,7 @@
 -- MEG Market Phase 5: internal wallet ledger and atomic checkout.
 -- This does NOT connect to Pi Network or an external payment provider.
+-- New marketplace listings use IRR; existing listings keep their recorded currency.
+alter table public.products alter column currency_code set default 'IRR';
 create table if not exists public.wallet_accounts (
   user_id uuid primary key references auth.users(id) on delete cascade,
   balance numeric(20,6) not null default 0 check (balance >= 0),
@@ -77,6 +79,7 @@ declare
   v_price numeric(20,6);
   v_status text;
   v_currency varchar(8);
+  v_product_currency varchar(8);
   v_order public.orders%rowtype;
   v_balance numeric(20,6);
 begin
@@ -87,7 +90,7 @@ begin
     where buyer_id = v_buyer and idempotency_key = p_idempotency_key;
   if found then return to_jsonb(v_order); end if;
 
-  select seller_id, price, status into v_seller, v_price, v_status
+  select seller_id, price, status, currency_code into v_seller, v_price, v_status, v_product_currency
     from public.products where id = p_product_id for update;
   if not found then raise exception 'این کالا دیگر در دسترس نیست.' using errcode = 'P0002'; end if;
   -- Recheck after acquiring the product row lock to make concurrent retries idempotent.
@@ -104,6 +107,7 @@ begin
 
   select balance, currency_code into v_balance, v_currency
     from public.wallet_accounts where user_id = v_buyer;
+  if v_product_currency <> v_currency then raise exception 'واحد پول آگهی با واحد کیف پول یکسان نیست؛ تبدیل خودکار انجام نمی‌شود.' using errcode = '22023'; end if;
   if v_balance < v_price then raise exception 'موجودی کیف پول کافی نیست.' using errcode = 'P0001'; end if;
 
   update public.wallet_accounts set balance = balance - v_price, updated_at = now() where user_id = v_buyer;
