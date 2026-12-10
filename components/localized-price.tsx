@@ -16,6 +16,14 @@ type Props = { amount: number; currencyCode?: string | null; className?: string 
 export function LocalizedPrice({ amount, currencyCode = "IRR", className = "" }: Props) {
   const { locale } = useLanguage()
   const [converted, setConverted] = useState<{ amount: number; currency: string } | null>(null)
+  const [country, setCountry] = useState("DE")
+  useEffect(() => {
+    const update = () => setCountry(window.localStorage.getItem("meg-market-country") || "DE")
+    update()
+    window.addEventListener("meg-country-changed", update)
+    window.addEventListener("storage", update)
+    return () => { window.removeEventListener("meg-country-changed", update); window.removeEventListener("storage", update) }
+  }, [])
   useEffect(() => {
     let active = true
     const code = (currencyCode || "IRR").toUpperCase()
@@ -23,8 +31,7 @@ export function LocalizedPrice({ amount, currencyCode = "IRR", className = "" }:
       setConverted(null)
       return
     }
-    const saved = window.localStorage.getItem("meg-market-country") || "DE"
-    const currency = countryCurrency[saved] || "EUR"
+    const currency = countryCurrency[country] || "EUR"
     if (currency === "IRR") {
       setConverted(null)
       return
@@ -37,7 +44,7 @@ export function LocalizedPrice({ amount, currencyCode = "IRR", className = "" }:
       })
       .catch(() => { if (active) setConverted(null) })
     return () => { active = false }
-  }, [amount, currencyCode])
+  }, [amount, currencyCode, country])
   const tag = locale === "fa" ? "fa-IR" : locale === "zh" ? "zh-CN" : locale
   const base = new Intl.NumberFormat(tag, { maximumFractionDigits: 0 }).format(amount)
   const baseLabel = currencyCode === "IRR" ? (locale === "fa" ? "ریال" : "IRR") : currencyCode
