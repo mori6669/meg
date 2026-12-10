@@ -3,7 +3,7 @@
 create table if not exists public.wallet_accounts (
   user_id uuid primary key references auth.users(id) on delete cascade,
   balance numeric(20,6) not null default 0 check (balance >= 0),
-  currency_code varchar(8) not null default 'PI',
+  currency_code varchar(8) not null default 'IRR',
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -14,7 +14,7 @@ create table if not exists public.orders (
   buyer_id uuid not null references auth.users(id) on delete restrict,
   seller_id uuid not null references auth.users(id) on delete restrict,
   amount numeric(20,6) not null check (amount > 0),
-  currency_code varchar(8) not null default 'PI',
+  currency_code varchar(8) not null default 'IRR',
   status varchar(20) not null default 'paid' check (status in ('paid','cancelled','refunded')),
   idempotency_key uuid not null,
   created_at timestamptz not null default now(),
@@ -29,7 +29,7 @@ create table if not exists public.wallet_transactions (
   order_id uuid references public.orders(id) on delete restrict,
   entry_type varchar(12) not null check (entry_type in ('credit','debit')),
   amount numeric(20,6) not null check (amount > 0),
-  currency_code varchar(8) not null default 'PI',
+  currency_code varchar(8) not null default 'IRR',
   description text not null,
   idempotency_key uuid not null,
   created_at timestamptz not null default now(),
