@@ -14,7 +14,7 @@ export default function AdminDashboard() {
   <header className="mb-8 flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm text-indigo-700">MEG Market</p><h1 className="mt-1 text-2xl font-bold">داشبورد مدیریت</h1></div><Link href="/" className="text-sm text-indigo-700">بازگشت به سایت</Link></header>
   {error&&<p role="alert" className="mb-5 rounded-xl bg-red-50 p-4 text-red-700">{error}</p>}
   <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">{cards.map(card=><Link key={card.label} href={card.href} className="rounded-2xl border bg-white p-5 shadow-sm transition hover:border-indigo-300"><p className="text-sm text-slate-500">{card.label}</p><p className="mt-3 text-3xl font-bold tabular-nums">{stats?card.value:"…"}</p></Link>)}</section>
-  <section className="mt-8 grid gap-3 sm:grid-cols-2"><Link href="/admin/products" className="rounded-xl bg-indigo-700 p-5 font-semibold text-white">مدیریت آگهی‌ها ←</Link><Link href="/admin/reports" className="rounded-xl border bg-white p-5 font-semibold">رسیدگی به گزارش‌ها ←</Link></section>
+  <section className="mt-8 grid gap-3 sm:grid-cols-3"><Link href="/admin/products" className="rounded-xl bg-indigo-700 p-5 font-semibold text-white">مدیریت آگهی‌ها ←</Link><Link href="/admin/users" className="rounded-xl border bg-white p-5 font-semibold">مدیریت کاربران ←</Link><Link href="/admin/reports" className="rounded-xl border bg-white p-5 font-semibold">رسیدگی به گزارش‌ها ←</Link></section>
   <p className="mt-6 text-xs text-slate-500">دسترسی این بخش از طریق نقش مدیریتی امن در app_metadata کنترل می‌شود.</p>
  </div></main>
 }
