@@ -11,7 +11,6 @@ export async function middleware(request: NextRequest) {
     response.headers.set("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
   }
 
-  // Protect the admin interface itself, not just its API endpoints.
   if (request.nextUrl.pathname === "/admin" || request.nextUrl.pathname.startsWith("/admin/")) {
     const token = request.cookies.get("meg-access-token")?.value
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
@@ -22,7 +21,7 @@ export async function middleware(request: NextRequest) {
     }
 
     try {
-      const authResponse = await fetch(`${supabaseUrl.replace(/\\/$/, "")}/auth/v1/user`, {
+      const authResponse = await fetch(`${supabaseUrl}/auth/v1/user`, {
         headers: { apikey: anonKey, Authorization: `Bearer ${token}` },
         cache: "no-store",
       })
