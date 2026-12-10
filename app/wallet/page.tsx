@@ -52,7 +52,7 @@ export default function WalletPage(){
  },[balance,currency,country])
  function changeCountry(value:string){
   if(!currencyByCountry[value])return
-  setCountry(value);window.localStorage.setItem("meg-market-country",value);setConverted(null)
+  setCountry(value);window.localStorage.setItem("meg-market-country",value);window.dispatchEvent(new Event("meg-country-changed"));setConverted(null)
   void productRequest("/api/preferences",{method:"PUT",body:JSON.stringify({country_code:value})}).catch(()=>undefined)
  }
  const localeTag=locale==="fa"?"fa-IR":locale==="zh"?"zh-CN":locale
