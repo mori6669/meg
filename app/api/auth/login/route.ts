@@ -25,7 +25,13 @@ export async function POST(request: NextRequest) {
     })
     const data = await upstream.json()
     if (!upstream.ok || !data.access_token) {
-      return NextResponse.json({ error: "ایمیل یا رمز عبور صحیح نیست، یا ایمیل هنوز تأیید نشده است." }, { status: upstream.status === 429 ? 429 : 401, headers: { "Cache-Control": "no-store" } })
+      const notConfirmed = data.code === "email_not_confirmed" ||
+        data.error_code === "email_not_confirmed" ||
+        /email not confirmed/i.test(String(data.msg ?? data.message ?? ""))
+      if (notConfirmed) {
+        return NextResponse.json({ code: "EMAIL_NOT_CONFIRMED", error: "ایمیل این حساب هنوز تأیید نشده است." }, { status: 403, headers: { "Cache-Control": "no-store" } })
+      }
+      return NextResponse.json({ error: "ایمیل یا رمز عبور صحیح نیست." }, { status: upstream.status === 429 ? 429 : 401, headers: { "Cache-Control": "no-store" } })
     }
     const response = NextResponse.json({ user: { id: data.user?.id, email: data.user?.email } }, { headers: { "Cache-Control": "no-store" } })
     setSessionCookies(response, data)
