@@ -3,6 +3,7 @@ export type Product = {
   title: string
   description: string
   price: number
+  currency_code: string
   category: string
   condition: string
   location: string | null
