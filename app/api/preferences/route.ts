@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getAccessToken, getAuthenticatedUser, getSupabaseConfig, supabaseHeaders } from "@/lib/supabase-rest"
+import { getAccessToken, getAuthenticatedUser, getSupabaseConfig, hasValidMutationOrigin, supabaseHeaders } from "@/lib/supabase-rest"
 
 export const dynamic = "force-dynamic"
 
@@ -32,6 +32,7 @@ export async function GET(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
+    if (!hasValidMutationOrigin(request)) return NextResponse.json({ error: "درخواست نامعتبر است." }, { status: 403 })
     const user = await getAuthenticatedUser(request)
     if (!user) return NextResponse.json({ error: "برای ذخیره تنظیمات وارد حساب شوید." }, { status: 401 })
     const body = await request.json()
