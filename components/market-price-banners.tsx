@@ -16,18 +16,30 @@ type MarketPrice = {
 const GCV_REFERENCE_USD = 314159
 
 const countries = [
-  { code: "DE", name: "آلمان", currency: "EUR" },
-  { code: "IR", name: "ایران", currency: "IRR" },
-  { code: "US", name: "آمریکا", currency: "USD" },
-  { code: "GB", name: "بریتانیا", currency: "GBP" },
-  { code: "CN", name: "چین", currency: "CNY" },
-  { code: "AE", name: "امارات", currency: "AED" },
+  { code: "DE", name: "آلمان", currency: "EUR" }, { code: "IR", name: "ایران", currency: "IRR" },
+  { code: "US", name: "آمریکا", currency: "USD" }, { code: "GB", name: "بریتانیا", currency: "GBP" },
+  { code: "CN", name: "چین", currency: "CNY" }, { code: "AE", name: "امارات", currency: "AED" },
+  { code: "TR", name: "ترکیه", currency: "TRY" }, { code: "IN", name: "هند", currency: "INR" },
+  { code: "PK", name: "پاکستان", currency: "PKR" }, { code: "CA", name: "کانادا", currency: "CAD" },
+  { code: "AU", name: "استرالیا", currency: "AUD" }, { code: "CH", name: "سوئیس", currency: "CHF" },
+  { code: "JP", name: "ژاپن", currency: "JPY" }, { code: "KR", name: "کره جنوبی", currency: "KRW" },
+  { code: "BR", name: "برزیل", currency: "BRL" }, { code: "SA", name: "عربستان", currency: "SAR" },
+  { code: "QA", name: "قطر", currency: "QAR" }, { code: "KW", name: "کویت", currency: "KWD" },
+  { code: "IQ", name: "عراق", currency: "IQD" }, { code: "FR", name: "فرانسه", currency: "EUR" },
+  { code: "IT", name: "ایتالیا", currency: "EUR" }, { code: "ES", name: "اسپانیا", currency: "EUR" },
+  { code: "NL", name: "هلند", currency: "EUR" }, { code: "AT", name: "اتریش", currency: "EUR" },
+  { code: "BE", name: "بلژیک", currency: "EUR" }, { code: "PL", name: "لهستان", currency: "PLN" },
+  { code: "SE", name: "سوئد", currency: "SEK" }, { code: "NO", name: "نروژ", currency: "NOK" },
+  { code: "DK", name: "دانمارک", currency: "DKK" }, { code: "NZ", name: "نیوزیلند", currency: "NZD" },
+  { code: "ZA", name: "آفریقای جنوبی", currency: "ZAR" }, { code: "EG", name: "مصر", currency: "EGP" },
+  { code: "NG", name: "نیجریه", currency: "NGN" }, { code: "MY", name: "مالزی", currency: "MYR" },
+  { code: "SG", name: "سنگاپور", currency: "SGD" },
 ] as const
 
 const countryByTimeZone: Record<string, string> = {
   "Europe/Berlin": "DE",
   "Europe/Tehran": "IR", "America/New_York": "US", "America/Los_Angeles": "US",
-  "Europe/London": "GB", "Asia/Shanghai": "CN", "Asia/Dubai": "AE",
+  "Europe/London": "GB", "Asia/Shanghai": "CN", "Asia/Dubai": "AE", "Europe/Istanbul": "TR", "Asia/Kolkata": "IN", "Asia/Karachi": "PK", "America/Toronto": "CA", "Australia/Sydney": "AU", "Europe/Zurich": "CH", "Asia/Tokyo": "JP", "Asia/Seoul": "KR",
 }
 
 const copy = {
@@ -96,14 +108,30 @@ export function MarketPriceBanners() {
   const [country, setCountry] = useState<(typeof countries)[number]["code"]>("DE")
 
   useEffect(() => {
+    let active = true
     const saved = window.localStorage.getItem("meg-market-country")
-    if (countries.some(item => item.code === saved)) {
-      setCountry(saved as (typeof countries)[number]["code"])
-      return
+    const apply = (code: string) => {
+      if (countries.some(item => item.code === code)) {
+        setCountry(code as (typeof countries)[number]["code"])
+        window.localStorage.setItem("meg-market-country", code)
+        return true
+      }
+      return false
     }
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
-    const detected = countryByTimeZone[zone]
-    if (detected) setCountry(detected as (typeof countries)[number]["code"])
+    fetch("/api/preferences", { credentials: "same-origin", cache: "no-store" }).then(r => r.ok ? r.json() : null).then(data => {
+      if (!active) return
+      if (data?.preferences?.country_code && apply(data.preferences.country_code)) return
+      if (saved && apply(saved)) return
+      const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
+      const detected = countryByTimeZone[zone]
+      if (detected) apply(detected)
+    }).catch(() => {
+      if (!active) return
+      if (saved && apply(saved)) return
+      const detected = countryByTimeZone[Intl.DateTimeFormat().resolvedOptions().timeZone]
+      if (detected) apply(detected)
+    })
+    return () => { active = false }
   }, [])
 
   useEffect(() => {
@@ -143,6 +171,7 @@ export function MarketPriceBanners() {
     if (!countries.some(item => item.code === value)) return
     setCountry(value as (typeof countries)[number]["code"])
     window.localStorage.setItem("meg-market-country", value)
+    void fetch("/api/preferences", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ country_code: value }), credentials: "same-origin" }).catch(() => undefined)
   }
 
   return (
