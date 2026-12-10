@@ -15,7 +15,7 @@ export async function GET(request: NextRequest) {
       const user = await getAuthenticatedUser(request)
       if (!user) return NextResponse.json({ error: "برای مشاهده آگهی‌های خود وارد حساب شوید." }, { status: 401 })
       token = getAccessToken(request) ?? undefined
-      query = "select=id,title,description,price,category,condition,location,image_urls,status,created_at,seller_id&seller_id=eq." + user.id + "&order=created_at.desc&limit=100"
+      query = "select=id,title,description,price,currency_code,category,condition,location,image_urls,status,created_at,seller_id&seller_id=eq." + user.id + "&order=created_at.desc&limit=100"
     }
     const response = await fetch(`${url}/rest/v1/products?${query}`, {
       headers: supabaseHeaders(token),
